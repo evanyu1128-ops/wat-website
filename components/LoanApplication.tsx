@@ -14,6 +14,7 @@ export default function LoanApplication({
   const [income,setIncome] = useState("");
   const [employer,setEmployer] = useState("");
   const [bank,setBank] = useState("Maybank");
+const [financeType,setFinanceType] = useState("BANK_HP");
 
   const [loading,setLoading] = useState(false);
   const [success,setSuccess] = useState(false);
@@ -37,6 +38,7 @@ export default function LoanApplication({
           },
           body: JSON.stringify({
             vehicle: vehicleName,
+            financeType,
             customerName: name,
             phone,
             monthlyIncome: income,

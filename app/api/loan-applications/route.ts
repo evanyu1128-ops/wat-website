@@ -4,6 +4,16 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   const body = await request.json();
 
+  await supabase
+    .from("customers")
+    .insert([
+      {
+        full_name: body.customerName,
+        phone: body.phone,
+        customer_type: "LOAN_APPLICANT",
+      },
+    ]);
+
   const { error } = await supabase
     .from("loan_applications")
     .insert([
@@ -14,17 +24,18 @@ export async function POST(request: Request) {
         monthly_income: body.monthlyIncome,
         employer: body.employer,
         preferred_bank: body.preferredBank,
+        finance_type: body.financeType || "BANK_HP",
+        finance_status: "NEW_APPLICATION",
       },
     ]);
 
   if (error) {
-    return NextResponse.json(
-      { success: false, error },
-      { status: 500 }
-    );
+    return NextResponse.json(error,{
+      status:500,
+    });
   }
 
   return NextResponse.json({
-    success: true,
+    success:true,
   });
 }
