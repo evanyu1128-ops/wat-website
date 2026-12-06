@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect,useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
 const STATUSES = [
@@ -13,15 +13,20 @@ const STATUSES = [
 ];
 
 export default function TestDrivesPage() {
-  const [rows,setRows] = useState<any[]>([]);
+  const [rows,setRows] =
+    useState<any[]>([]);
 
   async function loadData() {
-    const { data } = await supabase
-      .from("test_drives")
-      .select("*")
-      .order("created_at", {
-        ascending:false,
-      });
+    const { data } =
+      await supabase
+        .from("test_drives")
+        .select("*")
+        .order(
+          "created_at",
+          {
+            ascending:false,
+          }
+        );
 
     setRows(data ?? []);
   }
@@ -30,27 +35,33 @@ export default function TestDrivesPage() {
     loadData();
   }, []);
 
-  async function updateStatus(
+  function updateRow(
     id:string,
-    status:string
+    field:string,
+    value:any
   ) {
-    const response = await fetch(
-      "/api/record-status",
+    setRows((current)=>
+      current.map((r)=>
+        r.test_drives===id
+          ? {
+              ...r,
+              [field]:value,
+            }
+          : r
+      )
+    );
+  }
+
+  async function saveRow(row:any) {
+    await fetch(
+      "/api/test-drive-update",
       {
         method:"POST",
         headers:{
           "Content-Type":"application/json",
         },
-        body:JSON.stringify({
-          table:"test_drives",
-          id,
-          status,
-        }),
+        body:JSON.stringify(row),
       }
-    );
-
-    console.log(
-      await response.text()
     );
 
     await loadData();
@@ -62,66 +73,98 @@ export default function TestDrivesPage() {
         Test Drives
       </h1>
 
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th className="p-4 text-left">Customer</th>
-            <th className="p-4 text-left">Vehicle</th>
-            <th className="p-4 text-left">Phone</th>
-            <th className="p-4 text-left">Date</th>
-            <th className="p-4 text-left">Status</th>
-          </tr>
-        </thead>
+      {rows.map((row)=>(
+        <div
+          key={row.test_drives}
+          className="mb-6 max-w-4xl rounded-xl bg-zinc-900 p-6"
+        >
+          <div className="font-bold">
+            {row.customer_name}
+          </div>
 
-        <tbody>
-          {rows.map((row,index) => (
-            <tr
-              key={
-                row.test_drives ||
-                `${row.customer_name}-${row.phone}-${index}`
-              }
-            >
-              <td className="p-4">
-                {row.customer_name}
-              </td>
+          <div>
+            {row.vehicle}
+          </div>
 
-              <td className="p-4">
-                {row.vehicle}
-              </td>
+          <div>
+            {row.phone}
+          </div>
 
-              <td className="p-4">
-                {row.phone}
-              </td>
+          <select
+            value={row.status ?? "NEW"}
+            onChange={(e)=>
+              updateRow(
+                row.test_drives,
+                "status",
+                e.target.value
+              )
+            }
+            className="mt-4 rounded bg-zinc-800 p-2"
+          >
+            {STATUSES.map((s)=>(
+              <option
+                key={s}
+                value={s}
+              >
+                {s}
+              </option>
+            ))}
+          </select>
 
-              <td className="p-4">
-                {row.preferred_date}
-              </td>
+          <input
+            value={
+              row.sales_person || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.test_drives,
+                "sales_person",
+                e.target.value
+              )
+            }
+            placeholder="Sales Person"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
 
-              <td className="p-4">
-                <select
-                  value={row.status ?? "NEW"}
-                  onChange={(e)=>
-                    updateStatus(
-                      row.test_drives,
-                      e.target.value
-                    )
-                  }
-                  className="rounded bg-zinc-800 p-2"
-                >
-                  {STATUSES.map((s)=>(
-                    <option
-                      key={s}
-                      value={s}
-                    >
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+          <input
+            type="date"
+            value={
+              row.follow_up_date || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.test_drives,
+                "follow_up_date",
+                e.target.value
+              )
+            }
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <textarea
+            value={row.notes || ""}
+            onChange={(e)=>
+              updateRow(
+                row.test_drives,
+                "notes",
+                e.target.value
+              )
+            }
+            placeholder="Notes"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <button
+            onClick={() =>
+              saveRow(row)
+            }
+            className="mt-4 rounded bg-green-600 px-4 py-2"
+          >
+            Save
+          </button>
+
+        </div>
+      ))}
     </main>
   );
 }

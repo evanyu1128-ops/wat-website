@@ -4,6 +4,23 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   const body = await request.json();
 
+  const existingActivity =
+    await supabase
+      .from("activities")
+      .select("id")
+      .eq(
+        "description",
+        body.customer_name +
+        " -> " +
+        body.status +
+        (
+          body.offer_amount
+            ? " RM" + body.offer_amount
+            : ""
+        )
+      )
+      .limit(1);
+
   const { error } = await supabase
     .from("trade_ins")
     .update({
@@ -14,15 +31,18 @@ export async function POST(request: Request) {
     })
     .eq("id", body.id);
 
-  if (body.status) {
+  if (
+    !existingActivity.data ||
+    existingActivity.data.length === 0
+  ) {
     await supabase
       .from("activities")
       .insert([
         {
-          activity_type: "TRADE_IN",
+          activity_type:"TRADE_IN",
           description:
             body.customer_name +
-            " → " +
+            " -> " +
             body.status +
             (
               body.offer_amount
