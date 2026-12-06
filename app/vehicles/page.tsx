@@ -11,6 +11,7 @@ export default function VehiclesPage() {
   const [search, setSearch] = useState("");
   const [make, setMake] = useState("All");
   const [priceRange, setPriceRange] = useState("All");
+  const [showSold, setShowSold] = useState(false);
 
   const filteredVehicles = vehicles.filter((v) => {
     const matchSearch =
@@ -40,10 +41,14 @@ export default function VehiclesPage() {
       matchPrice = price > 180000;
     }
 
+    const matchStatus =
+      showSold || v.status !== "Sold";
+
     return (
       matchSearch &&
       matchMake &&
-      matchPrice
+      matchPrice &&
+      matchStatus
     );
   });
 
@@ -79,9 +84,7 @@ export default function VehiclesPage() {
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           >
             {makes.map((m) => (
-              <option key={m}>
-                {m}
-              </option>
+              <option key={m}>{m}</option>
             ))}
           </select>
 
@@ -93,12 +96,21 @@ export default function VehiclesPage() {
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           >
             {prices.map((p) => (
-              <option key={p}>
-                {p}
-              </option>
+              <option key={p}>{p}</option>
             ))}
           </select>
         </div>
+
+        <label className="mb-6 flex items-center gap-3">
+          <input
+            type="checkbox"
+            checked={showSold}
+            onChange={(e) =>
+              setShowSold(e.target.checked)
+            }
+          />
+          Show Sold Vehicles
+        </label>
 
         <div className="mb-6 text-zinc-400">
           {filteredVehicles.length} vehicle(s) found
