@@ -14,7 +14,7 @@ const STATUSES = [
 ];
 
 export default function TradeInsPage() {
-  const [rows,setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<any[]>([]);
 
   async function loadData() {
     const { data } = await supabase
@@ -32,9 +32,9 @@ export default function TradeInsPage() {
   }, []);
 
   function updateRow(
-    id:string,
-    field:string,
-    value:any
+    id: string,
+    field: string,
+    value: any
   ) {
     setRows((current) =>
       current.map((r) =>
@@ -48,15 +48,16 @@ export default function TradeInsPage() {
     );
   }
 
-  async function saveRow(row:any) {
+  async function saveRow(row: any) {
     await fetch(
       "/api/trade-in-update",
       {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/json",
         },
-        body:JSON.stringify(row),
+        body: JSON.stringify(row),
       }
     );
 
@@ -92,7 +93,7 @@ export default function TradeInsPage() {
 
           <select
             value={row.status ?? "NEW"}
-            onChange={(e)=>
+            onChange={(e) =>
               updateRow(
                 row.id,
                 "status",
@@ -101,7 +102,7 @@ export default function TradeInsPage() {
             }
             className="mt-4 rounded bg-zinc-800 p-2"
           >
-            {STATUSES.map((s)=>(
+            {STATUSES.map((s) => (
               <option
                 key={s}
                 value={s}
@@ -112,8 +113,10 @@ export default function TradeInsPage() {
           </select>
 
           <input
-            value={row.offer_amount || ""}
-            onChange={(e)=>
+            value={
+              row.offer_amount || ""
+            }
+            onChange={(e) =>
               updateRow(
                 row.id,
                 "offer_amount",
@@ -126,8 +129,10 @@ export default function TradeInsPage() {
 
           <input
             type="date"
-            value={row.follow_up_date || ""}
-            onChange={(e)=>
+            value={
+              row.follow_up_date || ""
+            }
+            onChange={(e) =>
               updateRow(
                 row.id,
                 "follow_up_date",
@@ -139,7 +144,7 @@ export default function TradeInsPage() {
 
           <textarea
             value={row.notes || ""}
-            onChange={(e)=>
+            onChange={(e) =>
               updateRow(
                 row.id,
                 "notes",
@@ -151,14 +156,11 @@ export default function TradeInsPage() {
           />
 
           <button
-            onClick={() =>
-              saveRow(row)
-            }
-            ="mt-4 rounded bg-green-600 px-4 py-2"
+            onClick={() => saveRow(row)}
+            classNameunded bg-green-600 px-4 py-2"
           >
             Save
           </button>
-
         </div>
       ))}
     </main>
