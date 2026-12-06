@@ -5,14 +5,41 @@ export default function ContactPage() {
     <main className="min-h-screen bg-black text-white">
       <Navbar />
 
-      <div className="p-10">
+      <div className="mx-auto max-w-5xl px-10 py-16">
         <h1 className="mb-8 text-5xl font-bold">
-          Contact Us
+          Contact Wangsa Auto Trading
         </h1>
 
-        <p>Phone: +60 XX-XXXX XXXX</p>
-        <p>Email: sales@watautomotive.com</p>
-        <p>Kuala Lumpur, Malaysia</p>
+        <div className="space-y-4 text-lg">
+          <p>
+            Office: +60 7-431 0046
+          </p>
+
+          <p>
+            Office: +60 7-434 4046
+          </p>
+
+          <p>
+            Mobile: +60 19-758 5987 (Mr Ong)
+          </p>
+
+          <p>
+            Email: wangsa_auto@outlook.com
+          </p>
+
+          <p>
+            Address: No. 59, Jalan Chengal,
+            Taman Makmur,
+            83000 Batu Pahat,
+            Johor, Malaysia
+          </p>
+
+          <p>
+            Business Hours:
+            Monday - Saturday,
+            9:00 AM - 6:00 PM
+          </p>
+        </div>
       </div>
     </main>
   );
