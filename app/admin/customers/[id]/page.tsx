@@ -88,6 +88,10 @@ const [activities,setActivities] = useState<any[]>([]);
         .eq(
           "customer_name",
           customerData.full_name
+        )
+        .eq(
+          "status",
+          "SOLD"
         );
 
     setLoans(loansResult.data ?? []);
@@ -95,8 +99,23 @@ const [activities,setActivities] = useState<any[]>([]);
     setTradeIns(tradeInResult.data ?? []);
     setNotes(notesResult.data ?? []);
     setTasks(tasksResult.data ?? []);
-    setVehicles(
+    
+    const reservedVehiclesResult =
+      await supabase
+        .from("vehicles_inventory")
+        .select("*")
+        .eq(
+          "reserved_by",
+          customerData.full_name
+        );
+
+
+setVehicles(
       vehiclesResult.data ?? []
+    );
+
+    setReservedVehicles(
+      reservedVehiclesResult.data ?? []
     );
   }
 
