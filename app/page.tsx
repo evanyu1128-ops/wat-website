@@ -54,7 +54,7 @@ export default function Home() {
             <VehicleCard
               key={vehicle.slug}
               slug={vehicle.slug}
-              title={vehicle.title}
+              title={vehicle.make + " " + vehicle.model}
               price={vehicle.price}
               year={vehicle.year}
               mileage={vehicle.mileage}

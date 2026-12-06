@@ -15,11 +15,11 @@ export default function VehiclesPage() {
 
   const filteredVehicles = vehicles.filter((v) => {
     const matchSearch =
-      v.title.toLowerCase().includes(search.toLowerCase());
+      (v.make + " " + v.model).toLowerCase().includes(search.toLowerCase());
 
     const matchMake =
       make === "All" ||
-      v.title.toLowerCase().includes(make.toLowerCase());
+      v.make.toLowerCase().includes(make.toLowerCase());
 
     const price = Number(
       v.price.replace("RM", "").replace(/,/g, "").trim()
@@ -121,7 +121,7 @@ export default function VehiclesPage() {
             <VehicleCard
               key={vehicle.slug}
               slug={vehicle.slug}
-              title={vehicle.title}
+              title={vehicle.make + " " + vehicle.model}
               price={vehicle.price}
               year={vehicle.year}
               mileage={vehicle.mileage}
