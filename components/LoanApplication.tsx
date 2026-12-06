@@ -15,15 +15,46 @@ export default function LoanApplication({
   const [employer,setEmployer] = useState("");
   const [bank,setBank] = useState("Maybank");
 
+  const [loading,setLoading] = useState(false);
+  const [success,setSuccess] = useState(false);
+
   const canSubmit =
     name &&
     phone &&
     income &&
     employer;
 
-  const whatsappUrl =
-    "https://wa.me/60197585987?text=" +
-    encodeURIComponent(
+  async function submitApplication() {
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        "/api/loan-applications",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            vehicle: vehicleName,
+            customerName: name,
+            phone,
+            monthlyIncome: income,
+            employer,
+            preferredBank: bank,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed");
+      }
+
+      setSuccess(true);
+
+      window.open(
+        "https://wa.me/60197585987?text=" +
+          encodeURIComponent(
 `Loan Application
 
 Vehicle:
@@ -46,7 +77,16 @@ ${employer}
 
 Preferred Bank:
 ${bank}`
-    );
+          ),
+        "_blank"
+      );
+    } catch (error) {
+      console.error(error);
+      alert("Unable to submit application.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="mt-10 rounded-2xl bg-zinc-900 p-6">
@@ -98,22 +138,21 @@ ${bank}`
           <option>Bank Islam</option>
         </select>
 
-        {canSubmit ? (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            className="rounded-lg bg-white px-5 py-3 text-center font-bold text-black"
-          >
-            Submit Loan Application
-          </a>
-        ) : (
-          <button
-            disabled
-            className="rounded-lg bg-zinc-700 px-5 py-3"
-          >
-            Complete All Fields
-          </button>
+        {success && (
+          <div className="rounded-lg bg-green-700 p-3">
+            Loan application submitted successfully.
+          </div>
         )}
+
+        <button
+          disabled={!canSubmit || loading}
+          onClick={submitApplication}
+          className="rounded-lg bg-white px-5 py-3 font-bold text-black disabled:bg-zinc-700 disabled:text-white"
+        >
+          {loading
+            ? "Submitting..."
+            : "Submit Loan Application"}
+        </button>
 
       </div>
     </div>
