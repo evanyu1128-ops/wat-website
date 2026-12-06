@@ -140,6 +140,270 @@ export default function InventoryPage() {
           </div>
 
 
+
+          <div className="mt-6 rounded-xl border border-zinc-700 p-4">
+
+            <div className="mb-3 text-lg font-bold">
+              Owner Controls
+            </div>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_vehicle ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_vehicle",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Vehicle
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_price ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_price",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Price
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_mileage ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_mileage",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Mileage
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_documents ?? false}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_documents",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Documents
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_finance ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_finance",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Finance
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.featured_vehicle ?? false}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "featured_vehicle",
+                    e.target.checked
+                  )
+                }
+              />
+              Featured Vehicle
+            </label>
+
+            <select
+              value={
+                row.public_status ||
+                "AVAILABLE"
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "public_status",
+                  e.target.value
+                )
+              }
+              className="mt-3 rounded bg-zinc-800 p-2"
+            >
+              <option>
+                AVAILABLE
+              </option>
+
+              <option>
+                RESERVED
+              </option>
+
+              <option>
+                SOLD
+              </option>
+
+              <option>
+                HIDDEN
+              </option>
+
+            </select>
+
+          </div>
+
+
+
+          <div className="mt-6 rounded-xl border border-zinc-700 p-4">
+
+            <div className="mb-3 text-lg font-bold">
+              Owner Controls
+            </div>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_vehicle ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_vehicle",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Vehicle
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_price ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_price",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Price
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_mileage ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_mileage",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Mileage
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_documents ?? false}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_documents",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Documents
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.show_finance ?? true}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "show_finance",
+                    e.target.checked
+                  )
+                }
+              />
+              Show Finance
+            </label>
+
+            <label className="mb-2 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={row.featured_vehicle ?? false}
+                onChange={(e)=>
+                  updateRow(
+                    row.id,
+                    "featured_vehicle",
+                    e.target.checked
+                  )
+                }
+              />
+              Featured Vehicle
+            </label>
+
+            <select
+              value={
+                row.public_status ||
+                "AVAILABLE"
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "public_status",
+                  e.target.value
+                )
+              }
+              className="mt-3 rounded bg-zinc-800 p-2"
+            >
+              <option>
+                AVAILABLE
+              </option>
+
+              <option>
+                RESERVED
+              </option>
+
+              <option>
+                SOLD
+              </option>
+
+              <option>
+                HIDDEN
+              </option>
+
+            </select>
+
+          </div>
+
+
           <select
             value={row.status}
             onChange={(e)=>
