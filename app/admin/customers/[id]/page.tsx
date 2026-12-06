@@ -16,6 +16,7 @@ export default function CustomerPage({
   const [notes,setNotes] = useState<any[]>([]);
   const [tasks,setTasks] = useState<any[]>([]);
   const [vehicles,setVehicles] = useState<any[]>([]);
+const [reservedVehicles,setReservedVehicles] = useState<any[]>([]);
 
   const [newNote,setNewNote] = useState("");
   const [newTask,setNewTask] = useState("");
@@ -307,6 +308,45 @@ export default function CustomerPage({
             {t.model}
             {" "}
             ({t.year})
+          </div>
+        ))}
+      </div>
+
+
+
+      <div className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Reserved Vehicles
+        </h2>
+
+        {reservedVehicles.map((v:any)=>(
+          <div
+            key={v.id}
+            className="mb-3 rounded bg-zinc-800 p-3"
+          >
+            <div>
+              {v.stock_no}
+            </div>
+
+            <div>
+              {v.make} {v.model}
+            </div>
+
+            <div>
+              Reserved By:
+              {" "}
+              {v.reserved_by}
+            </div>
+
+            <div>
+              Booking:
+              {" "}
+              {v.booking_reference}
+            </div>
+
+            <div>
+              {v.status}
+            </div>
           </div>
         ))}
       </div>
