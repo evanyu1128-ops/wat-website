@@ -8,72 +8,128 @@ export default function CustomerPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [customer,setCustomer] =
-    useState<any>(null);
+  const [customer,setCustomer] = useState<any>(null);
 
-  const [loans,setLoans] =
-    useState<any[]>([]);
+  const [loans,setLoans] = useState<any[]>([]);
+  const [testDrives,setTestDrives] = useState<any[]>([]);
+  const [tradeIns,setTradeIns] = useState<any[]>([]);
+  const [notes,setNotes] = useState<any[]>([]);
+  const [tasks,setTasks] = useState<any[]>([]);
 
-  const [testDrives,setTestDrives] =
-    useState<any[]>([]);
+  const [newNote,setNewNote] = useState("");
+  const [newTask,setNewTask] = useState("");
 
-  const [tradeIns,setTradeIns] =
-    useState<any[]>([]);
+  async function loadData() {
+    const { id } = await params;
+
+    const customerResult =
+      await supabase
+        .from("customers")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+    const customerData =
+      customerResult.data;
+
+    setCustomer(customerData);
+
+    if (!customerData) return;
+
+    const customerId =
+      customerData.id;
+
+    const phone =
+      customerData.phone;
+
+    const loansResult =
+      await supabase
+        .from("loan_applications")
+        .select("*")
+        .eq("phone", phone);
+
+    const testDriveResult =
+      await supabase
+        .from("test_drives")
+        .select("*")
+        .eq("phone", phone);
+
+    const tradeInResult =
+      await supabase
+        .from("trade_ins")
+        .select("*")
+        .eq("phone", phone);
+
+    const notesResult =
+      await supabase
+        .from("customer_notes")
+        .select("*")
+        .eq("customer_id", customerId)
+        .order("created_at", {
+          ascending:false,
+        });
+
+    const tasksResult =
+      await supabase
+        .from("customer_tasks")
+        .select("*")
+        .eq("customer_id", customerId)
+        .order("created_at", {
+          ascending:false,
+        });
+
+    setLoans(loansResult.data ?? []);
+    setTestDrives(testDriveResult.data ?? []);
+    setTradeIns(tradeInResult.data ?? []);
+    setNotes(notesResult.data ?? []);
+    setTasks(tasksResult.data ?? []);
+  }
 
   useEffect(() => {
-    async function load() {
-      const { id } = await params;
-
-      const customerResult =
-        await supabase
-          .from("customers")
-          .select("*")
-          .eq("id", id)
-          .single();
-
-      const customerData =
-        customerResult.data;
-
-      setCustomer(customerData);
-
-      if (!customerData) return;
-
-      const phone =
-        customerData.phone;
-
-      const loansResult =
-        await supabase
-          .from("loan_applications")
-          .select("*")
-          .eq("phone", phone);
-
-      const testDriveResult =
-        await supabase
-          .from("test_drives")
-          .select("*")
-          .eq("phone", phone);
-
-      const tradeInResult =
-        await supabase
-          .from("trade_ins")
-          .select("*")
-          .eq("phone", phone);
-
-      setLoans(
-        loansResult.data ?? []
-      );
-
-      setTestDrives(
-        testDriveResult.data ?? []
-      );
-
-      setTradeIns(
-        tradeInResult.data ?? []
-      );
-    }
-
-    load();
+    loadData();
   }, [params]);
+
+  async function addNote() {
+    if (!newNote.trim()) return;
+
+    await fetch(
+      "/api/customer-notes",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+        },
+        body:JSON.stringify({
+          customerId: customer.id,
+          note:newNote,
+        }),
+      }
+    );
+
+    setNewNote("");
+    loadData();
+  }
+
+  async function addTask() {
+    if (!newTask.trim()) return;
+
+    await fetch(
+      "/api/customer-tasks",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+        },
+        body:JSON.stringify({
+          customerId: customer.id,
+          task:newTask,
+        }),
+      }
+    );
+
+    setNewTask("");
+    loadData();
+  }
 
   if (!customer) {
     return (
@@ -126,17 +182,72 @@ export default function CustomerPage({
 
       <div className="mt-8 rounded-xl bg-zinc-900 p-6">
         <h2 className="mb-4 text-2xl font-bold">
-          Trade Ins
+          Customer Notes
         </h2>
 
-        {tradeIns.map((t) => (
-          <div
-            key={t.id}
-            className="mb-2"
+        <div className="mb-4 flex gap-2">
+          <input
+            value={newNote}
+            onChange={(e)=>
+              setNewNote(
+                e.target.value
+              )
+            }
+            placeholder="Add note..."
+            className="flex-1 rounded bg-zinc-800 p-3"
+          />
+
+          <button
+            onClick={addNote}
+            className="rounded bg-blue-600 px-4"
           >
-            {t.make} {t.model}
+            Add
+          </button>
+        </div>
+
+        {notes.map((note)=>(
+          <div
+            key={note.id}
+            className="mb-2 rounded bg-zinc-800 p-3"
+          >
+            {note.note}
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Customer Tasks
+        </h2>
+
+        <div className="mb-4 flex gap-2">
+          <input
+            value={newTask}
+            onChange={(e)=>
+              setNewTask(
+                e.target.value
+              )
+            }
+            placeholder="Add task..."
+            className="flex-1 rounded bg-zinc-800 p-3"
+          />
+
+          <button
+            onClick={addTask}
+            className="rounded bg-green-600 px-4"
+          >
+            Add
+          </button>
+        </div>
+
+        {tasks.map((task)=>(
+          <div
+            key={task.id}
+            className="mb-2 rounded bg-zinc-800 p-3"
+          >
+            {task.task}
             {" "}
-            ({t.year})
+            ({task.status})
           </div>
         ))}
       </div>
@@ -146,11 +257,8 @@ export default function CustomerPage({
           Loan History
         </h2>
 
-        {loans.map((l) => (
-          <div
-            key={l.id}
-            className="mb-2"
-          >
+        {loans.map((l)=>(
+          <div key={l.id}>
             {l.vehicle}
             {" - "}
             {l.finance_type}
@@ -165,14 +273,27 @@ export default function CustomerPage({
           Test Drive History
         </h2>
 
-        {testDrives.map((td) => (
-          <div
-            key={td.id}
-            className="mb-2"
-          >
-            {td.vehicle}
+        {testDrives.map((t)=>(
+          <div key={t.id}>
+            {t.vehicle}
             {" - "}
-            {td.preferred_date}
+            {t.preferred_date}
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Trade Ins
+        </h2>
+
+        {tradeIns.map((t)=>(
+          <div key={t.id}>
+            {t.make}
+            {" "}
+            {t.model}
+            {" "}
+            ({t.year})
           </div>
         ))}
       </div>
