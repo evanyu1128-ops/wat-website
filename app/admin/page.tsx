@@ -138,6 +138,13 @@ export default function AdminPage() {
           KPI Dashboard
         </Link>
 
+        <Link
+          href="/admin/funnel"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Sales Funnel
+        </Link>
+
       </div>
 
     </main>
