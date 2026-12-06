@@ -14,6 +14,9 @@ export async function POST(request: Request) {
       reserved_by: body.reserved_by,
       reserved_date: body.reserved_date,
       booking_reference: body.booking_reference,
+      delivered_date: body.delivered_date,
+      delivery_notes: body.delivery_notes,
+      registration_no: body.registration_no,
     })
     .eq("id", body.id);
 
@@ -22,7 +25,7 @@ export async function POST(request: Request) {
       .from("activities")
       .insert([
         {
-          activity_type:"INVENTORY",
+          activity_type:"DELIVERY",
           description:
             body.stock_no +
             " -> " +

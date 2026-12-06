@@ -207,6 +207,53 @@ export default function InventoryPage() {
           />
 
 
+
+          <input
+            value={
+              row.registration_no || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "registration_no",
+                e.target.value
+              )
+            }
+            placeholder="Registration Number"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            type="date"
+            value={
+              row.delivered_date || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "delivered_date",
+                e.target.value
+              )
+            }
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <textarea
+            value={
+              row.delivery_notes || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "delivery_notes",
+                e.target.value
+              )
+            }
+            placeholder="Delivery Notes"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+
           <button
             onClick={() => saveRow(row)}
             className="mt-4 rounded bg-green-600 px-4 py-2"
