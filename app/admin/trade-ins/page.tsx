@@ -157,7 +157,7 @@ export default function TradeInsPage() {
 
           <button
             onClick={() => saveRow(row)}
-            classNameunded bg-green-600 px-4 py-2"
+            className="mt-4 rounded bg-green-600 px-4 py-2"
           >
             Save
           </button>
