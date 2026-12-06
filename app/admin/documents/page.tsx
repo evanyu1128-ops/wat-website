@@ -40,7 +40,8 @@ export default function DocumentsPage() {
           key={row.id}
           className="mb-4 rounded-xl bg-zinc-900 p-6"
         >
-          <div>
+
+          <div className="font-bold">
             {row.stock_no}
           </div>
 
@@ -53,11 +54,36 @@ export default function DocumentsPage() {
           </div>
 
           <div>
+            Ref:
+            {" "}
+            {row.reference_no}
+          </div>
+
+          <div>
+            Issue:
+            {" "}
+            {row.issue_date}
+          </div>
+
+          <div>
+            Expiry:
+            {" "}
+            {row.expiry_date}
+          </div>
+
+          <div>
+            Status:
+            {" "}
+            {row.status}
+          </div>
+
+          <div>
             {row.is_public
               ? row.file_url
               : "Contact dealer for more information"
             }
           </div>
+
         </div>
       ))}
 
