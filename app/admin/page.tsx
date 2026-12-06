@@ -145,6 +145,13 @@ export default function AdminPage() {
           Sales Funnel
         </Link>
 
+        <Link
+          href="/admin/documents"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Vehicle Documents
+        </Link>
+
       </div>
 
     </main>
