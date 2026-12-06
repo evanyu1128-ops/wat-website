@@ -18,7 +18,17 @@ export const vehicles = [
     image: "/vehicles/bmw-x5.jpg",
     status: "Available",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   },
   {
     stockNo: "WAT-002",
@@ -39,7 +49,17 @@ export const vehicles = [
     image: "/vehicles/alphard.jpg",
     status: "Reserved",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   },
   {
     stockNo: "WAT-003",
@@ -60,7 +80,17 @@ export const vehicles = [
     image: "/vehicles/c200.jpg",
     status: "Available",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   },
   {
     stockNo: "WAT-004",
@@ -81,7 +111,17 @@ export const vehicles = [
     image: "/vehicles/hilux.jpg",
     status: "Sold",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   },
   {
     stockNo: "WAT-005",
@@ -102,7 +142,17 @@ export const vehicles = [
     image: "/vehicles/cx5.jpg",
     status: "Available",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   },
   {
     stockNo: "WAT-006",
@@ -123,6 +173,16 @@ export const vehicles = [
     image: "/vehicles/civic.jpg",
     status: "Reserved",
     loanAvailable: true,
-    insuranceAvailable: true
+    insuranceAvailable: true,
+    ownershipCount: 1,
+    accidentFree: true,
+    floodFree: true,
+    spareKeyAvailable: true,
+    serviceRecordAvailable: true,
+    roadTaxExpiry: "2027-08-01",
+    insuranceExpiry: "2027-08-01",
+    engineCondition: "Excellent",
+    transmissionCondition: "Excellent",
+    airconCondition: "Excellent"
   }
 ];

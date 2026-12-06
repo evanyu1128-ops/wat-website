@@ -155,6 +155,61 @@ ${vehicle.price}`
           engineCapacity={vehicle.engineCapacity}
         />
 
+        <div className="mt-10">
+          <h2 className="mb-4 text-2xl font-bold">Vehicle Condition Report</h2>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Engine</div>
+              <div>{vehicle.engineCondition}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Transmission</div>
+              <div>{vehicle.transmissionCondition}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Air Conditioning</div>
+              <div>{vehicle.airconCondition}</div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Owners</div>
+              <div>{vehicle.ownershipCount}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Accident Free</div>
+              <div>{vehicle.accidentFree ? "Yes" : "No"}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Flood Free</div>
+              <div>{vehicle.floodFree ? "Yes" : "No"}</div>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Spare Key</div>
+              <div>{vehicle.spareKeyAvailable ? "Yes" : "No"}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Service Records</div>
+              <div>{vehicle.serviceRecordAvailable ? "Available" : "No"}</div>
+            </div>
+
+            <div className="rounded-xl bg-zinc-900 p-4">
+              <div className="text-zinc-400">Road Tax Expiry</div>
+              <div>{vehicle.roadTaxExpiry}</div>
+            </div>
+          </div>
+        </div>
+
         <div className="mt-10 flex gap-4">
           {isSold ? (
             <button
