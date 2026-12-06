@@ -1,4 +1,5 @@
 import Navbar from "../../../components/Navbar";
+import LoanCalculator from "../../../components/LoanCalculator";
 import Image from "next/image";
 import { vehicles } from "../../../data/vehicles";
 import { notFound } from "next/navigation";
@@ -145,6 +146,8 @@ ${vehicle.price}`
             </div>
           </div>
         </div>
+
+        <LoanCalculator vehiclePrice={vehicle.price} />
 
         <div className="mt-10 flex gap-4">
           {isSold ? (
