@@ -27,11 +27,12 @@ export default async function VehiclePage({
   const whatsapp =
     "https://wa.me/60123456789?text=" +
     encodeURIComponent(
-      "Hi WAT Automotive,%0A%0A" +
-      "I am interested in:%0A" +
-      vehicle.title +
-      "%0A" +
-      vehicle.price
+      `Hi WAT Automotive,
+
+I am interested in:
+
+${vehicle.title}
+${vehicle.price}`
     );
 
   return (
