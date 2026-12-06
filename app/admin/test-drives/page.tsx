@@ -34,7 +34,7 @@ export default function TestDrivesPage() {
     id:string,
     status:string
   ) {
-    await fetch(
+    const response = await fetch(
       "/api/record-status",
       {
         method:"POST",
@@ -49,7 +49,11 @@ export default function TestDrivesPage() {
       }
     );
 
-    loadData();
+    console.log(
+      await response.text()
+    );
+
+    await loadData();
   }
 
   return (
@@ -70,8 +74,13 @@ export default function TestDrivesPage() {
         </thead>
 
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id || row.customer_name + row.phone + row.preferred_date}>
+          {rows.map((row,index) => (
+            <tr
+              key={
+                row.test_drives ||
+                `${row.customer_name}-${row.phone}-${index}`
+              }
+            >
               <td className="p-4">
                 {row.customer_name}
               </td>
@@ -93,7 +102,7 @@ export default function TestDrivesPage() {
                   value={row.status ?? "NEW"}
                   onChange={(e)=>
                     updateStatus(
-                      row.id,
+                      row.test_drives,
                       e.target.value
                     )
                   }
@@ -112,7 +121,6 @@ export default function TestDrivesPage() {
             </tr>
           ))}
         </tbody>
-
       </table>
     </main>
   );
