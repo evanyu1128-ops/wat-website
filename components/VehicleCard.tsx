@@ -7,12 +7,14 @@ export default function VehicleCard({
   year,
   mileage,
   image,
+  slug,
 }: {
   title: string;
   price: string;
   year: string;
   mileage: string;
   image: string;
+  slug: string;
 }) {
   return (
     <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:scale-[1.02] hover:bg-zinc-800">
@@ -40,7 +42,7 @@ export default function VehicleCard({
         </div>
 
         <Link
-          href="/vehicles/bmw-x5"
+          href={`/vehicles/${slug}`}
           className="mt-6 block w-full rounded-lg bg-white px-4 py-3 text-center font-semibold text-black"
         >
           View Details
