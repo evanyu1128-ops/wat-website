@@ -102,6 +102,24 @@ export default function DocumentsPage() {
           </div>
 
           <div>
+            Upload File:
+            {" "}
+            {row.uploaded_file_name || "NO FILE"}
+          </div>
+
+          <div>
+            Upload Version:
+            {" "}
+            {row.uploaded_version || 1}
+          </div>
+
+          <div>
+            Upload Notes:
+            {" "}
+            {row.replacement_notes || "-"}
+          </div>
+
+          <div>
             Public Visible:
             {" "}
             {row.public_visible
