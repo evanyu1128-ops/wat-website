@@ -27,7 +27,11 @@ export default async function VehiclePage({
   const whatsapp =
     "https://wa.me/60123456789?text=" +
     encodeURIComponent(
-      "Hi WAT Automotive, I am interested in " + vehicle.title
+      "Hi WAT Automotive,%0A%0A" +
+      "I am interested in:%0A" +
+      vehicle.title +
+      "%0A" +
+      vehicle.price
     );
 
   return (
@@ -70,18 +74,11 @@ export default async function VehiclePage({
 
         <div className="mt-10 flex gap-4">
           <a
-            href="tel:+60123456789"
-            className="rounded-lg bg-white px-6 py-4 font-bold text-black"
-          >
-            Call Dealer
-          </a>
-
-          <a
             href={whatsapp}
             target="_blank"
-            className="rounded-lg border border-white px-6 py-4"
+            className="rounded-lg bg-white px-6 py-4 font-bold text-black"
           >
-            WhatsApp Dealer
+            Enquire About This Vehicle
           </a>
         </div>
       </section>
