@@ -8,7 +8,7 @@ export default function Navbar() {
           href="/"
           className="text-2xl font-bold"
         >
-          WAT Automotive
+          Wangsa Auto Trading 王勝車行
         </Link>
 
         <div className="flex gap-6 text-sm font-medium">
