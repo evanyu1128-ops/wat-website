@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect,useState } from "react";
+
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
 import DealerProfile from "../components/DealerProfile";
@@ -7,8 +9,9 @@ import DealerContact from "../components/DealerContact";
 import EnquiryForm from "../components/EnquiryForm";
 import Footer from "../components/Footer";
 import LocationSection from "../components/LocationSection";
-import { vehicles } from "../data/vehicles";
+
 import Image from "next/image";
+
 import {
   usePublicLanguage
 } from "./components/PublicLanguageProvider";
@@ -18,10 +21,31 @@ function HomeContent() {
   const { lang } =
     usePublicLanguage();
 
-  const featured =
-    vehicles.slice(0,3);
+  const [featured,setFeatured] =
+    useState<any[]>([]);
+
+  useEffect(() => {
+
+    async function load() {
+
+      const r =
+        await fetch(
+          "/api/featured-vehicles"
+        );
+
+      const d =
+        await r.json();
+
+      setFeatured(d || []);
+
+    }
+
+    load();
+
+  }, []);
 
   return (
+
     <main className="min-h-screen bg-black text-white">
 
       <Navbar />
@@ -47,8 +71,8 @@ function HomeContent() {
           <p className="mb-10 text-2xl text-zinc-200">
             {
               lang==="ms"
-                ? "Kenderaan Terpakai Premium"
-                : "Premium Pre-Owned Vehicles"
+              ? "Kenderaan Terpakai Premium"
+              : "Premium Pre-Owned Vehicles"
             }
           </p>
 
@@ -58,8 +82,8 @@ function HomeContent() {
           >
             {
               lang==="ms"
-                ? "Lihat Inventori"
-                : "Browse Inventory"
+              ? "Lihat Inventori"
+              : "Browse Inventory"
             }
           </a>
 
@@ -70,11 +94,13 @@ function HomeContent() {
       <section className="px-10 py-20">
 
         <h2 className="mb-10 text-5xl font-bold">
+
           {
             lang==="ms"
-              ? "Kenderaan Pilihan"
-              : "Featured Vehicles"
+            ? "Kenderaan Pilihan"
+            : "Featured Vehicles"
           }
+
         </h2>
 
         <div className="grid gap-8 md:grid-cols-3">
@@ -82,14 +108,22 @@ function HomeContent() {
           {featured.map((vehicle) => (
 
             <VehicleCard
-              key={vehicle.slug}
-              slug={vehicle.slug}
-              title={vehicle.make + " " + vehicle.model}
-              price={vehicle.price}
+              key={vehicle.id}
+              slug={vehicle.stock_no}
+              title={
+                vehicle.make +
+                " " +
+                vehicle.model
+              }
+              price={
+                vehicle.show_price
+                ? `RM ${vehicle.price}`
+                : "Contact For Best Offer"
+              }
               year={vehicle.year}
-              mileage={vehicle.mileage}
-              image={vehicle.image}
-              status={vehicle.status}
+              mileage="N/A"
+              image="/hero.jpg"
+              status={vehicle.public_status}
             />
 
           ))}
@@ -105,9 +139,13 @@ function HomeContent() {
       <Footer />
 
     </main>
+
   );
+
 }
 
 export default function Home() {
+
   return <HomeContent />;
+
 }
