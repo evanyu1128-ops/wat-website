@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "WAT Automotive",
-  description: "Premium Pre-Owned Vehicles",
+  title: "Wangsa Auto Trading 王勝車行",
+  description: "New and Used Vehicle Sales in Batu Pahat, Johor",
 };
 
 export default function RootLayout({

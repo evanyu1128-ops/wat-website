@@ -8,13 +8,20 @@ export default function EnquiryForm() {
   const [phone,setPhone] = useState("");
   const [message,setMessage] = useState("");
 
+  const canSend =
+    name.trim() &&
+    phone.trim();
+
   const whatsappUrl =
     "https://wa.me/60197585987?text=" +
     encodeURIComponent(
-      `Name: ${name}
+`Hi Wangsa Auto Trading,
+
+Name: ${name}
 Email: ${email}
 Phone: ${phone}
 
+Enquiry:
 ${message}`
     );
 
@@ -28,7 +35,7 @@ ${message}`
         <div className="grid gap-4">
           <input
             type="text"
-            placeholder="Full Name"
+            placeholder="Full Name *"
             value={name}
             onChange={(e)=>setName(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
@@ -44,7 +51,7 @@ ${message}`
 
           <input
             type="tel"
-            placeholder="Phone Number"
+            placeholder="Phone Number *"
             value={phone}
             onChange={(e)=>setPhone(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
@@ -58,13 +65,22 @@ ${message}`
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           />
 
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            className="rounded-xl bg-white px-6 py-4 text-center font-bold text-black"
-          >
-            Send via WhatsApp
-          </a>
+          {canSend ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              className="rounded-xl bg-white px-6 py-4 text-center font-bold text-black"
+            >
+              Send via WhatsApp
+            </a>
+          ) : (
+            <button
+              disabled
+              className="cursor-not-allowed rounded-xl bg-zinc-700 px-6 py-4 text-center font-bold text-white"
+            >
+              Enter Name & Phone Number
+            </button>
+          )}
         </div>
       </div>
     </section>
