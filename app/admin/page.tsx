@@ -1,20 +1,78 @@
+"use client";
+
+import { useEffect,useState } from "react";
 import Link from "next/link";
 
 export default function AdminPage() {
+
+  const [stats,setStats] =
+    useState<any>(null);
+
+  useEffect(() => {
+    async function load() {
+      const response =
+        await fetch(
+          "/api/dashboard-stats"
+        );
+
+      const data =
+        await response.json();
+
+      setStats(data);
+    }
+
+    load();
+  }, []);
+
   return (
     <main className="min-h-screen bg-black p-10 text-white">
-      <h1 className="mb-10 text-5xl font-bold">
-        Wangsa Auto Trading Admin Portal
+
+      <h1 className="mb-8 text-5xl font-bold">
+        CRM Dashboard
       </h1>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-6">
+      {stats && (
+        <div className="mb-10 grid gap-4 md:grid-cols-5">
 
-        <Link
-          href="/admin/leads"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
-          CRM Leads
-        </Link>
+          <div className="rounded-xl bg-zinc-900 p-6">
+            <div>Customers</div>
+            <div className="text-4xl font-bold">
+              {stats.customers}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-6">
+            <div>Loans</div>
+            <div className="text-4xl font-bold">
+              {stats.loans}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-6">
+            <div>Test Drives</div>
+            <div className="text-4xl font-bold">
+              {stats.testDrives}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-6">
+            <div>Trade Ins</div>
+            <div className="text-4xl font-bold">
+              {stats.tradeIns}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-6">
+            <div>Activities</div>
+            <div className="text-4xl font-bold">
+              {stats.activities}
+            </div>
+          </div>
+
+        </div>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-3">
 
         <Link
           href="/admin/customers"
@@ -52,6 +110,7 @@ export default function AdminPage() {
         </Link>
 
       </div>
+
     </main>
   );
 }
