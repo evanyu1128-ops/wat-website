@@ -71,7 +71,7 @@ export default function TestDrivesPage() {
 
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
+            <tr key={row.id || row.customer_name + row.phone + row.preferred_date}>
               <td className="p-4">
                 {row.customer_name}
               </td>
