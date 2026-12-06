@@ -1,6 +1,23 @@
 "use client";
 
+import { useState } from "react";
+
 export default function EnquiryForm() {
+  const [name,setName] = useState("");
+  const [email,setEmail] = useState("");
+  const [phone,setPhone] = useState("");
+  const [message,setMessage] = useState("");
+
+  const whatsappUrl =
+    "https://wa.me/60123456789?text=" +
+    encodeURIComponent(
+      `Name: ${name}
+Email: ${email}
+Phone: ${phone}
+
+${message}`
+    );
+
   return (
     <section className="bg-black px-10 py-20 text-white">
       <div className="mx-auto max-w-4xl">
@@ -12,32 +29,42 @@ export default function EnquiryForm() {
           <input
             type="text"
             placeholder="Full Name"
+            value={name}
+            onChange={(e)=>setName(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           />
 
           <input
             type="email"
             placeholder="Email"
+            value={email}
+            onChange={(e)=>setEmail(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           />
 
           <input
             type="tel"
             placeholder="Phone Number"
+            value={phone}
+            onChange={(e)=>setPhone(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           />
 
           <textarea
-            placeholder="Message"
             rows={5}
+            placeholder="Message"
+            value={message}
+            onChange={(e)=>setMessage(e.target.value)}
             className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
           />
 
-          <button
-            className="rounded-xl bg-white px-6 py-4 font-bold text-black"
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            className="rounded-xl bg-white px-6 py-4 text-center font-bold text-black"
           >
-            Send Enquiry
-          </button>
+            Send via WhatsApp
+          </a>
         </div>
       </div>
     </section>
