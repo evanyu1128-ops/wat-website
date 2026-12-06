@@ -4,11 +4,16 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
 const STATUSES = [
-  "NEW",
-  "CONTACTED",
-  "QUALIFIED",
-  "WON",
-  "LOST",
+  "NEW_APPLICATION",
+  "CUSTOMER_CONTACTED",
+  "DOCUMENTS_PENDING",
+  "SUBMITTED_TO_BANK",
+  "BANK_APPROVED",
+  "BANK_REJECTED",
+  "CUSTOMER_ACCEPTED",
+  "CUSTOMER_DECLINED",
+  "VEHICLE_DELIVERED",
+  "CLOSED",
 ];
 
 export default function LoanApplicationsPage() {
@@ -38,12 +43,10 @@ export default function LoanApplicationsPage() {
       {
         method:"POST",
         headers:{
-          "Content-Type":
-            "application/json",
+          "Content-Type":"application/json",
         },
         body:JSON.stringify({
-          table:
-            "loan_applications",
+          table:"loan_applications",
           id,
           status,
         }),
@@ -62,35 +65,20 @@ export default function LoanApplicationsPage() {
       <table className="w-full">
         <thead>
           <tr>
-            <th className="p-4 text-left">
-              Customer
-            </th>
-
-            <th className="p-4 text-left">
-              Vehicle
-            </th>
-
-            <th className="p-4 text-left">
-              Phone
-            </th>
-
-            <th className="p-4 text-left">
-              Bank
-            </th>
-
-            <th className="p-4 text-left">
-              Status
-            </th>
+            <th className="p-4 text-left">Customer</th>
+            <th className="p-4 text-left">Vehicle</th>
+            <th className="p-4 text-left">Phone</th>
+            <th className="p-4 text-left">Finance Type</th>
+            <th className="p-4 text-left">Bank</th>
+            <th className="p-4 text-left">Finance Status</th>
           </tr>
         </thead>
 
         <tbody>
           {rows.map((row) => (
             <tr
-              key={
-                row.id ||
-                row.customer_name
-              }
+              key={row.id || row.customer_name}
+              className="border-b border-zinc-800"
             >
               <td className="p-4">
                 {row.customer_name}
@@ -105,13 +93,18 @@ export default function LoanApplicationsPage() {
               </td>
 
               <td className="p-4">
+                {row.finance_type}
+              </td>
+
+              <td className="p-4">
                 {row.preferred_bank}
               </td>
 
               <td className="p-4">
                 <select
                   value={
-                    row.status
+                    row.finance_status ||
+                    "NEW_APPLICATION"
                   }
                   onChange={(e)=>
                     updateStatus(
@@ -125,6 +118,7 @@ export default function LoanApplicationsPage() {
                     (status) => (
                       <option
                         key={status}
+                        value={status}
                       >
                         {status}
                       </option>

@@ -4,10 +4,15 @@ import { NextResponse } from "next/server";
 export async function POST(request: Request) {
   const body = await request.json();
 
+  const updateField =
+    body.table === "loan_applications"
+      ? "finance_status"
+      : "status";
+
   const { error } = await supabase
     .from(body.table)
     .update({
-      status: body.status,
+      body.status,
     })
     .eq("id", body.id);
 
