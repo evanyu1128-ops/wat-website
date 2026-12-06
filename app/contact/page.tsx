@@ -10,35 +10,54 @@ export default function ContactPage() {
           Contact Wangsa Auto Trading
         </h1>
 
-        <div className="space-y-4 text-lg">
-          <p>
+        <div className="space-y-6 text-lg">
+
+          <a
+            href="tel:+6074310046"
+            className="block hover:text-blue-400"
+          >
             Office: +60 7-431 0046
-          </p>
+          </a>
 
-          <p>
+          <a
+            href="tel:+6074344046"
+            className="block hover:text-blue-400"
+          >
             Office: +60 7-434 4046
-          </p>
+          </a>
+
+          <a
+            href="https://wa.me/60197585987"
+            target="_blank"
+            className="block hover:text-green-400"
+          >
+            WhatsApp: +60 19-758 5987 (Mr Ong)
+          </a>
+
+          <a
+            href="mailto:wangsa_auto@outlook.com"
+            className="block hover:text-blue-400"
+          >
+            wangsa_auto@outlook.com
+          </a>
 
           <p>
-            Mobile: +60 19-758 5987 (Mr Ong)
-          </p>
-
-          <p>
-            Email: wangsa_auto@outlook.com
-          </p>
-
-          <p>
-            Address: No. 59, Jalan Chengal,
+            Address:
+            <br />
+            No. 59, Jalan Chengal,
             Taman Makmur,
             83000 Batu Pahat,
             Johor, Malaysia
           </p>
 
-          <p>
-            Business Hours:
-            Monday - Saturday,
-            9:00 AM - 6:00 PM
-          </p>
+          <a
+            href="https://maps.google.com/?q=59+Jalan+Chengal+Batu+Pahat"
+            target="_blank"
+            className="inline-block rounded-lg bg-white px-5 py-3 font-bold text-black"
+          >
+            Open In Google Maps
+          </a>
+
         </div>
       </div>
     </main>
