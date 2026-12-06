@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { PublicLanguageProvider } from "./components/PublicLanguageProvider";
 
 export const metadata: Metadata = {
   title: "Wangsa Auto Trading 王勝車行",
@@ -13,7 +14,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <PublicLanguageProvider>
+          {children}
+        </PublicLanguageProvider>
+      </body>
     </html>
   );
 }

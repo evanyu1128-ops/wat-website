@@ -10,7 +10,6 @@ import LocationSection from "../components/LocationSection";
 import { vehicles } from "../data/vehicles";
 import Image from "next/image";
 import {
-  PublicLanguageProvider,
   usePublicLanguage
 } from "./components/PublicLanguageProvider";
 
@@ -110,9 +109,5 @@ function HomeContent() {
 }
 
 export default function Home() {
-  return (
-    <PublicLanguageProvider>
-      <HomeContent />
-    </PublicLanguageProvider>
-  );
+  return <HomeContent />;
 }
