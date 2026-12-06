@@ -1,6 +1,7 @@
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
 import DealerProfile from "../components/DealerProfile";
+import DealerContact from "../components/DealerContact";
 import EnquiryForm from "../components/EnquiryForm";
 import { vehicles } from "../data/vehicles";
 import Image from "next/image";
@@ -62,6 +63,8 @@ export default function Home() {
       </section>
 
       <DealerProfile />
+
+      <DealerContact />
 
       <EnquiryForm />
     </main>
