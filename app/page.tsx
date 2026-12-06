@@ -1,17 +1,21 @@
 import Navbar from "../components/Navbar";
+import VehicleCard from "../components/VehicleCard";
+import { vehicles } from "../data/vehicles";
 
 export default function Home() {
+  const featured = vehicles.slice(0, 3);
+
   return (
     <main className="min-h-screen bg-black text-white">
       <Navbar />
 
       <section className="px-10 py-24 text-center">
-        <h2 className="mb-6 text-6xl font-bold">
+        <h1 className="mb-6 text-7xl font-bold">
           Premium Pre-Owned Vehicles
-        </h2>
+        </h1>
 
         <p className="mb-10 text-xl text-zinc-400">
-          Discover quality used vehicles with confidence.
+          Quality vehicles. Trusted dealership.
         </p>
 
         <a
@@ -23,36 +27,23 @@ export default function Home() {
       </section>
 
       <section className="px-10 py-20">
-        <h3 className="mb-10 text-4xl font-bold">
+        <h2 className="mb-10 text-5xl font-bold">
           Featured Vehicles
-        </h3>
+        </h2>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-xl bg-zinc-900 p-6">
-            <h4 className="text-xl font-bold">BMW X5</h4>
-            <p>RM 245,000</p>
-          </div>
-
-          <div className="rounded-xl bg-zinc-900 p-6">
-            <h4 className="text-xl font-bold">Toyota Alphard</h4>
-            <p>RM 188,000</p>
-          </div>
-
-          <div className="rounded-xl bg-zinc-900 p-6">
-            <h4 className="text-xl font-bold">Mercedes C200</h4>
-            <p>RM 128,000</p>
-          </div>
+        <div className="grid gap-8 md:grid-cols-3">
+          {featured.map((vehicle) => (
+            <VehicleCard
+              key={vehicle.slug}
+              slug={vehicle.slug}
+              title={vehicle.title}
+              price={vehicle.price}
+              year={vehicle.year}
+              mileage={vehicle.mileage}
+              image={vehicle.image}
+            />
+          ))}
         </div>
-      </section>
-
-      <section className="bg-zinc-950 px-10 py-20">
-        <h3 className="mb-8 text-4xl font-bold">
-          Contact WAT Automotive
-        </h3>
-
-        <p>Phone: +60 XX-XXXX XXXX</p>
-        <p>Email: sales@watautomotive.com</p>
-        <p>Kuala Lumpur, Malaysia</p>
       </section>
     </main>
   );
