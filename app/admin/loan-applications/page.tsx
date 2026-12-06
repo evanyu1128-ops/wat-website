@@ -23,8 +23,8 @@ export default function LoanApplicationsPage() {
     const { data } = await supabase
       .from("loan_applications")
       .select("*")
-      .order("created_at", {
-        ascending: false,
+      .order("created_at",{
+        ascending:false,
       });
 
     setRows(data ?? []);
@@ -34,26 +34,36 @@ export default function LoanApplicationsPage() {
     loadData();
   }, []);
 
-  async function updateStatus(
-    id:string,
-    status:string
-  ) {
+  async function saveRow(row:any) {
     await fetch(
-      "/api/lead-status",
+      "/api/loan-update",
       {
         method:"POST",
         headers:{
           "Content-Type":"application/json",
         },
-        body:JSON.stringify({
-          table:"loan_applications",
-          id,
-          status,
-        }),
+        body:JSON.stringify(row),
       }
     );
 
     loadData();
+  }
+
+  function updateRow(
+    id:string,
+    field:string,
+    value:any
+  ) {
+    setRows((current) =>
+      current.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              [field]: value,
+            }
+          : r
+      )
+    );
   }
 
   return (
@@ -62,74 +72,123 @@ export default function LoanApplicationsPage() {
         Loan Applications
       </h1>
 
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th className="p-4 text-left">Customer</th>
-            <th className="p-4 text-left">Vehicle</th>
-            <th className="p-4 text-left">Phone</th>
-            <th className="p-4 text-left">Finance Type</th>
-            <th className="p-4 text-left">Bank</th>
-            <th className="p-4 text-left">Finance Status</th>
-          </tr>
-        </thead>
+      {rows.map((row) => (
+        <div
+          key={row.id}
+          className="mb-6 rounded-xl bg-zinc-900 p-6"
+        >
+          <div className="mb-3 font-bold">
+            {row.customer_name}
+          </div>
 
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.id || row.customer_name}
-              className="border-b border-zinc-800"
+          <div>
+            Vehicle:
+            {" "}
+            {row.vehicle}
+          </div>
+
+          <div>
+            Phone:
+            {" "}
+            {row.phone}
+          </div>
+
+          <div>
+            Finance:
+            {" "}
+            {row.finance_type}
+          </div>
+
+          <div className="mt-4">
+            <label>
+              Status
+            </label>
+
+            <select
+              value={
+                row.finance_status
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "finance_status",
+                  e.target.value
+                )
+              }
+              className="ml-2 rounded bg-zinc-800 p-2"
             >
-              <td className="p-4">
-                {row.customer_name}
-              </td>
-
-              <td className="p-4">
-                {row.vehicle}
-              </td>
-
-              <td className="p-4">
-                {row.phone}
-              </td>
-
-              <td className="p-4">
-                {row.finance_type}
-              </td>
-
-              <td className="p-4">
-                {row.preferred_bank}
-              </td>
-
-              <td className="p-4">
-                <select
-                  value={
-                    row.finance_status ||
-                    "NEW_APPLICATION"
-                  }
-                  onChange={(e)=>
-                    updateStatus(
-                      row.id,
-                      e.target.value
-                    )
-                  }
-                  className="rounded bg-zinc-800 p-2"
+              {STATUSES.map((s)=>(
+                <option
+                  key={s}
+                  value={s}
                 >
-                  {STATUSES.map(
-                    (status) => (
-                      <option
-                        key={status}
-                        value={status}
-                      >
-                        {status}
-                      </option>
-                    )
-                  )}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mt-4">
+            <input
+              value={
+                row.approved_amount || ""
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "approved_amount",
+                  e.target.value
+                )
+              }
+              placeholder="Approved Amount"
+              className="w-full rounded bg-zinc-800 p-3"
+            />
+          </div>
+
+          <div className="mt-4">
+            <input
+              value={
+                row.bank_reference_no || ""
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "bank_reference_no",
+                  e.target.value
+                )
+              }
+              placeholder="Bank Reference"
+              className="w-full rounded bg-zinc-800 p-3"
+            />
+          </div>
+
+          <div className="mt-4">
+            <textarea
+              value={
+                row.notes || ""
+              }
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "notes",
+                  e.target.value
+                )
+              }
+              placeholder="Notes"
+       assName="w-full rounded bg-zinc-800 p-3"
+            />
+          </div>
+
+          <button
+            onClick={() =>
+              saveRow(row)
+            }
+            className="mt-4 rounded bg-green-600 px-4 py-2"
+          >
+            Save
+          </button>
+        </div>
+      ))}
     </main>
   );
 }
