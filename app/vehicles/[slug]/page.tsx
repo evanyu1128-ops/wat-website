@@ -3,6 +3,7 @@ import LoanCalculator from "../../../components/LoanCalculator";
 import InsuranceCalculator from "../../../components/InsuranceCalculator";
 import TestDriveBooking from "../../../components/TestDriveBooking";
 import TradeInValuation from "../../../components/TradeInValuation";
+import LoanApplication from "../../../components/LoanApplication";
 import Image from "next/image";
 import { vehicles } from "../../../data/vehicles";
 import { notFound } from "next/navigation";
@@ -174,6 +175,11 @@ ${vehicle.price}`
         />
 
         <TradeInValuation />
+
+        <LoanApplication
+          vehicleName={vehicle.make + " " + vehicle.model}
+          vehiclePrice={vehicle.price}
+        />
 
         <div className="mt-10">
           <h2 className="mb-4 text-2xl font-bold">Vehicle Condition Report</h2>

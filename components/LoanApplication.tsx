@@ -1,0 +1,121 @@
+"use client";
+
+import { useState } from "react";
+
+export default function LoanApplication({
+  vehicleName,
+  vehiclePrice,
+}: {
+  vehicleName: string;
+  vehiclePrice: string;
+}) {
+  const [name,setName] = useState("");
+  const [phone,setPhone] = useState("");
+  const [income,setIncome] = useState("");
+  const [employer,setEmployer] = useState("");
+  const [bank,setBank] = useState("Maybank");
+
+  const canSubmit =
+    name &&
+    phone &&
+    income &&
+    employer;
+
+  const whatsappUrl =
+    "https://wa.me/60197585987?text=" +
+    encodeURIComponent(
+`Loan Application
+
+Vehicle:
+${vehicleName}
+
+Vehicle Price:
+${vehiclePrice}
+
+Name:
+${name}
+
+Mobile:
+${phone}
+
+Monthly Income:
+${income}
+
+Employer:
+${employer}
+
+Preferred Bank:
+${bank}`
+    );
+
+  return (
+    <div className="mt-10 rounded-2xl bg-zinc-900 p-6">
+      <h2 className="mb-6 text-2xl font-bold">
+        Loan Application
+      </h2>
+
+      <div className="grid gap-4">
+
+        <input
+          value={name}
+          onChange={(e)=>setName(e.target.value)}
+          placeholder="Full Name"
+          className="rounded-lg bg-zinc-800 p-3"
+        />
+
+        <input
+          value={phone}
+          onChange={(e)=>setPhone(e.target.value)}
+          placeholder="Mobile Number"
+          className="rounded-lg bg-zinc-800 p-3"
+        />
+
+        <input
+          value={income}
+          onChange={(e)=>setIncome(e.target.value)}
+          placeholder="Monthly Income (RM)"
+          className="rounded-lg bg-zinc-800 p-3"
+        />
+
+        <input
+          value={employer}
+          onChange={(e)=>setEmployer(e.target.value)}
+          placeholder="Employer"
+          className="rounded-lg bg-zinc-800 p-3"
+        />
+
+        <select
+          value={bank}
+          onChange={(e)=>setBank(e.target.value)}
+          className="rounded-lg bg-zinc-800 p-3"
+        >
+          <option>Maybank</option>
+          <option>CIMB</option>
+          <option>Public Bank</option>
+          <option>RHB</option>
+          <option>Hong Leong</option>
+          <option>AmBank</option>
+          <option>Bank Islam</option>
+        </select>
+
+        {canSubmit ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            className="rounded-lg bg-white px-5 py-3 text-center font-bold text-black"
+          >
+            Submit Loan Application
+          </a>
+        ) : (
+          <button
+            disabled
+            className="rounded-lg bg-zinc-700 px-5 py-3"
+          >
+            Complete All Fields
+          </button>
+        )}
+
+      </div>
+    </div>
+  );
+}
