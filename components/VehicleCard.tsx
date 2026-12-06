@@ -1,19 +1,29 @@
 import Link from "next/link";
+import Image from "next/image";
 
 export default function VehicleCard({
   title,
   price,
   year,
   mileage,
+  image,
 }: {
   title: string;
   price: string;
   year: string;
   mileage: string;
+  image: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:bg-zinc-800">
-      <div className="h-56 bg-zinc-700"></div>
+    <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:scale-[1.02] hover:bg-zinc-800">
+      <div className="relative h-64">
+        <Image
+          src={image}
+          alt={title}
+          fill
+          className="object-cover"
+        />
+      </div>
 
       <div className="p-6">
         <h3 className="mb-2 text-2xl font-bold">

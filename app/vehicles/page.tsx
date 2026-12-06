@@ -21,6 +21,7 @@ export default function VehiclesPage() {
             price="RM 245,000"
             year="2022"
             mileage="42,000 KM"
+            image="/vehicles/bmw-x5.jpg"
           />
 
           <VehicleCard
@@ -28,6 +29,7 @@ export default function VehiclesPage() {
             price="RM 188,000"
             year="2021"
             mileage="38,000 KM"
+            image="/vehicles/alphard.jpg"
           />
 
           <VehicleCard
@@ -35,6 +37,7 @@ export default function VehiclesPage() {
             price="RM 128,000"
             year="2020"
             mileage="75,000 KM"
+            image="/vehicles/c200.jpg"
           />
 
           <VehicleCard
@@ -42,6 +45,7 @@ export default function VehiclesPage() {
             price="RM 165,000"
             year="2022"
             mileage="35,000 KM"
+            image="/vehicles/hilux.jpg"
           />
 
           <VehicleCard
@@ -49,6 +53,7 @@ export default function VehiclesPage() {
             price="RM 115,000"
             year="2021"
             mileage="61,000 KM"
+            image="/vehicles/cx5.jpg"
           />
 
           <VehicleCard
@@ -56,6 +61,7 @@ export default function VehiclesPage() {
             price="RM 108,000"
             year="2020"
             mileage="58,000 KM"
+            image="/vehicles/civic.jpg"
           />
         </div>
       </section>
