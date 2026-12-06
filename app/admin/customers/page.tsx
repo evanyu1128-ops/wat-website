@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
 export default function CustomersPage() {
-  const [rows,setRows] = useState<any[]>([]);
+  const [rows,setRows] =
+    useState<any[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -28,6 +30,7 @@ export default function CustomersPage() {
       </h1>
 
       <table className="w-full">
+
         <thead>
           <tr>
             <th className="p-4 text-left">
@@ -39,10 +42,6 @@ export default function CustomersPage() {
             </th>
 
             <th className="p-4 text-left">
-              Email
-            </th>
-
-            <th className="p-4 text-left">
               Type
             </th>
           </tr>
@@ -51,21 +50,22 @@ export default function CustomersPage() {
         <tbody>
           {rows.map((row) => (
             <tr
-              key={
-                row.id ||
-                row.phone
-              }
+              key={row.id}
             >
               <td className="p-4">
-                {row.full_name}
+                <Link
+                  className="text-blue-400"
+                  href={
+                    "/admin/customers/" +
+                    row.id
+                  }
+                >
+                  {row.full_name}
+                </Link>
               </td>
 
               <td className="p-4">
                 {row.phone}
-              </td>
-
-              <td className="p-4">
-                {row.email}
               </td>
 
               <td className="p-4">
