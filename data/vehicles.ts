@@ -6,6 +6,7 @@ export const vehicles = [
     year: "2022",
     mileage: "42,000 KM",
     image: "/vehicles/bmw-x5.jpg",
+    status: "Available",
   },
   {
     slug: "toyota-alphard",
@@ -14,6 +15,7 @@ export const vehicles = [
     year: "2021",
     mileage: "38,000 KM",
     image: "/vehicles/alphard.jpg",
+    status: "Reserved",
   },
   {
     slug: "mercedes-c200",
@@ -22,6 +24,7 @@ export const vehicles = [
     year: "2020",
     mileage: "75,000 KM",
     image: "/vehicles/c200.jpg",
+    status: "Available",
   },
   {
     slug: "toyota-hilux",
@@ -30,6 +33,7 @@ export const vehicles = [
     year: "2022",
     mileage: "35,000 KM",
     image: "/vehicles/hilux.jpg",
+    status: "Sold",
   },
   {
     slug: "mazda-cx5",
@@ -38,6 +42,7 @@ export const vehicles = [
     year: "2021",
     mileage: "61,000 KM",
     image: "/vehicles/cx5.jpg",
+    status: "Available",
   },
   {
     slug: "honda-civic",
@@ -46,5 +51,6 @@ export const vehicles = [
     year: "2020",
     mileage: "58,000 KM",
     image: "/vehicles/civic.jpg",
+    status: "Reserved",
   },
 ];

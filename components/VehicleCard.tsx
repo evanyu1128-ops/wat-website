@@ -8,6 +8,7 @@ export default function VehicleCard({
   mileage,
   image,
   slug,
+  status,
 }: {
   title: string;
   price: string;
@@ -15,7 +16,15 @@ export default function VehicleCard({
   mileage: string;
   image: string;
   slug: string;
+  status: string;
 }) {
+  const badgeColor =
+    status === "Available"
+      ? "bg-green-600"
+      : status === "Reserved"
+      ? "bg-yellow-500"
+      : "bg-red-600";
+
   return (
     <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:scale-[1.02] hover:bg-zinc-800">
       <div className="relative h-64">
@@ -25,6 +34,12 @@ export default function VehicleCard({
           fill
           className="object-cover"
         />
+
+        <div
+          className={`absolute right-4 top-4 rounded-full px-3 py-1 text-sm font-bold text-white ${badgeColor}`}
+        >
+          {status}
+        </div>
       </div>
 
       <div className="p-6">

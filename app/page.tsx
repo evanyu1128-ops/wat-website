@@ -59,6 +59,7 @@ export default function Home() {
               year={vehicle.year}
               mileage={vehicle.mileage}
               image={vehicle.image}
+              status={vehicle.status}
             />
           ))}
         </div>
