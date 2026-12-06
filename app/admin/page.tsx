@@ -7,7 +7,7 @@ export default function AdminPage() {
         Wangsa Auto Trading Admin Portal
       </h1>
 
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-6">
 
         <Link
           href="/admin/leads"
@@ -42,6 +42,13 @@ export default function AdminPage() {
           className="rounded-xl bg-zinc-900 p-6"
         >
           Trade Ins
+        </Link>
+
+        <Link
+          href="/admin/activities"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Activities
         </Link>
 
       </div>
