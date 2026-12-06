@@ -3,23 +3,54 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
+const STATUSES = [
+  "NEW",
+  "CONFIRMED",
+  "ATTENDED",
+  "NO_SHOW",
+  "FOLLOW_UP",
+  "CLOSED",
+];
+
 export default function TestDrivesPage() {
   const [rows,setRows] = useState<any[]>([]);
 
+  async function loadData() {
+    const { data } = await supabase
+      .from("test_drives")
+      .select("*")
+      .order("created_at", {
+        ascending:false,
+      });
+
+    setRows(data ?? []);
+  }
+
   useEffect(() => {
-    async function load() {
-      const { data } = await supabase
-        .from("test_drives")
-        .select("*")
-        .order("created_at", {
-          ascending: false,
-        });
-
-      setRows(data ?? []);
-    }
-
-    load();
+    loadData();
   }, []);
+
+  async function updateStatus(
+    id:string,
+    status:string
+  ) {
+    await fetch(
+      "/api/record-status",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+        },
+        body:JSON.stringify({
+          table:"test_drives",
+          id,
+          status,
+        }),
+      }
+    );
+
+    loadData();
+  }
 
   return (
     <main className="min-h-screen bg-black p-10 text-white">
@@ -30,27 +61,17 @@ export default function TestDrivesPage() {
       <table className="w-full">
         <thead>
           <tr>
-            <th className="p-4 text-left">
-              Customer
-            </th>
-
-            <th className="p-4 text-left">
-              Vehicle
-            </th>
-
-            <th className="p-4 text-left">
-              Phone
-            </th>
-
-            <th className="p-4 text-left">
-              Date
-            </th>
+            <th className="p-4 text-left">Customer</th>
+            <th className="p-4 text-left">Vehicle</th>
+            <th className="p-4 text-left">Phone</th>
+            <th className="p-4 text-left">Date</th>
+            <th className="p-4 text-left">Status</th>
           </tr>
         </thead>
 
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id || row.customer_name + row.phone + row.preferred_date}>
+            <tr key={row.id}>
               <td className="p-4">
                 {row.customer_name}
               </td>
@@ -66,9 +87,32 @@ export default function TestDrivesPage() {
               <td className="p-4">
                 {row.preferred_date}
               </td>
+
+              <td className="p-4">
+                <select
+                  value={row.status ?? "NEW"}
+                  onChange={(e)=>
+                    updateStatus(
+                      row.id,
+                      e.target.value
+                    )
+                  }
+                  className="rounded bg-zinc-800 p-2"
+                >
+                  {STATUSES.map((s)=>(
+                    <option
+                      key={s}
+                      value={s}
+                    >
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </td>
             </tr>
           ))}
         </tbody>
+
       </table>
     </main>
   );
