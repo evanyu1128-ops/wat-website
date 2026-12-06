@@ -18,6 +18,7 @@ export default function CustomerPage({
   const [vehicles,setVehicles] = useState<any[]>([]);
 const [reservedVehicles,setReservedVehicles] = useState<any[]>([]);
 const [activities,setActivities] = useState<any[]>([]);
+const [clv,setClv] = useState(0);
 
   const [newNote,setNewNote] = useState("");
   const [newTask,setNewTask] = useState("");
