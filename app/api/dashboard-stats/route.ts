@@ -28,11 +28,17 @@ export async function GET() {
       .from("activities")
       .select("*", { count:"exact", head:true });
 
+  const inventory =
+    await supabase
+      .from("vehicles_inventory")
+      .select("*", { count:"exact", head:true });
+
   return NextResponse.json({
     customers: customers.count || 0,
     loans: loans.count || 0,
     testDrives: testDrives.count || 0,
     tradeIns: tradeIns.count || 0,
     activities: activities.count || 0,
+    inventory: inventory.count || 0,
   });
 }

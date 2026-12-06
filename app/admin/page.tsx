@@ -84,6 +84,16 @@ export default function AdminPage() {
             </div>
           </Link>
 
+          <Link
+            href="/admin/inventory"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
+            <div>Inventory</div>
+            <div className="text-4xl font-bold">
+              {stats.inventory}
+            </div>
+          </Link>
+
         </div>
       )}
 

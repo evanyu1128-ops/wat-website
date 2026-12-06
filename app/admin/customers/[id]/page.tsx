@@ -336,6 +336,14 @@ export default function CustomerPage({
 
             <div>
               {v.status}
+
+            {v.sold_date && (
+              <div>
+                Sold:
+                {" "}
+                {v.sold_date}
+              </div>
+            )}
             </div>
           </div>
         ))}
