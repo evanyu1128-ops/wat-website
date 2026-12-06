@@ -3,7 +3,7 @@ export default function LocationSection() {
     <section className="bg-black px-10 py-20 text-white">
       <div className="mx-auto max-w-6xl">
         <h2 className="mb-8 text-5xl font-bold">
-          Visit Our Showroom
+          Visit Wangsa Auto Trading
         </h2>
 
         <div className="grid gap-8 md:grid-cols-2">
@@ -12,34 +12,35 @@ export default function LocationSection() {
               Business Hours
             </h3>
 
-            <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
-            <p>Saturday: 9:00 AM - 5:00 PM</p>
+            <p>Monday - Saturday: 9:00 AM - 6:00 PM</p>
             <p>Sunday: By Appointment</p>
 
             <div className="mt-6">
               <p>
-                <strong>Phone:</strong>
-                {" "}
-                +60 12-345 6789
+                <strong>Office:</strong> +60 7-431 0046
               </p>
 
               <p>
-                <strong>Email:</strong>
-                {" "}
-                sales@watautomotive.com
+                <strong>Office:</strong> +60 7-434 4046
               </p>
 
               <p>
-                <strong>Location:</strong>
-                {" "}
-                Kuala Lumpur, Malaysia
+                <strong>Mobile:</strong> +60 19-758 5987
+              </p>
+
+              <p>
+                <strong>Email:</strong> wangsa_auto@outlook.com
+              </p>
+
+              <p>
+                <strong>Address:</strong> No. 59, Jalan Chengal, Taman Makmur, 83000 Batu Pahat, Johor
               </p>
             </div>
           </div>
 
           <div className="overflow-hidden rounded-2xl">
             <iframe
-              src="https://maps.google.com/maps?q=Kuala%20Lumpur&t=&z=13&ie=UTF8&iwloc=&output=embed"
+              src="https://maps.google.com/maps?q=Batu%20Pahat%20Johor&t=&z=13&ie=UTF8&iwloc=&output=embed"
               width="100%"
               height="100%"
               style={{ border: 0 }}

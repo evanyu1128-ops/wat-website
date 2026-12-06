@@ -8,23 +8,31 @@ export default function DealerContact() {
 
         <div className="grid gap-4">
           <p>
-            <strong>Business:</strong> WAT Automotive
+            <strong>Business:</strong> Wangsa Auto Trading 王勝車行
           </p>
 
           <p>
-            <strong>Phone:</strong> +60 12-345 6789
+            <strong>Office:</strong> +60 7-431 0046
           </p>
 
           <p>
-            <strong>Email:</strong> sales@watautomotive.com
+            <strong>Office:</strong> +60 7-434 4046
           </p>
 
           <p>
-            <strong>Address:</strong> Kuala Lumpur, Malaysia
+            <strong>Mobile:</strong> +60 19-758 5987 (Mr. Ong)
           </p>
 
           <p>
-            <strong>Hours:</strong> Mon-Sat 9:00AM - 6:00PM
+            <strong>Email:</strong> wangsa_auto@outlook.com
+          </p>
+
+          <p>
+            <strong>Address:</strong> No. 59, Jalan Chengal, Taman Makmur, 83000 Batu Pahat, Johor Darul Ta'zim, Malaysia
+          </p>
+
+          <p>
+            <strong>Experience:</strong> Over 40 years in the automotive industry
           </p>
         </div>
       </div>
