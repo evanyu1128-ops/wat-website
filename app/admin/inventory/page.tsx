@@ -17,7 +17,6 @@ export default function InventoryPage() {
     useState<any[]>([]);
 
   async function loadData() {
-
     const { data } =
       await supabase
         .from("vehicles_inventory")
@@ -36,6 +35,28 @@ export default function InventoryPage() {
     loadData();
   }, []);
 
+  async function updateStatus(
+    row:any,
+    status:string
+  ) {
+
+    await fetch(
+      "/api/inventory-update",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+        },
+        body:JSON.stringify({
+          ...row,
+          status,
+        }),
+      }
+    );
+
+    await loadData();
+  }
+
   return (
     <main className="min-h-screen bg-black p-10 text-white">
 
@@ -43,11 +64,11 @@ export default function InventoryPage() {
         Vehicle Inventory
       </h1>
 
-      {rows.map((row) => (
+      {rows.map((row)=>(
 
         <div
           key={row.id}
-          className="mb-4 rounded-xl bg-zinc-900 p-6"
+          className="mb-6 rounded-xl bg-zinc-900 p-6"
         >
           <div className="font-bold">
             {row.stock_no}
@@ -66,12 +87,28 @@ export default function InventoryPage() {
           </div>
 
           <div>
-            Price: RM {row.price}
+            RM {row.price}
           </div>
 
-          <div className="mt-3">
-            Status: {row.status}
-          </div>
+          <select
+            value={row.status}
+            onChange={(e)=>
+              updateStatus(
+                row,
+                e.target.value
+              )
+            }
+            className="mt-4 rounded bg-zinc-800 p-2"
+          >
+            {STATUSES.map((s)=>(
+              <option
+                key={s}
+                value={s}
+              >
+                {s}
+              </option>
+            ))}
+          </select>
 
         </div>
 
