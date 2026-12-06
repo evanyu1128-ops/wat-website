@@ -20,7 +20,7 @@ export default function TradeInsPage() {
     const { data } = await supabase
       .from("trade_ins")
       .select("*")
-      .order("created_at", {
+      .order("created_at",{
         ascending:false,
       });
 
@@ -31,26 +31,36 @@ export default function TradeInsPage() {
     loadData();
   }, []);
 
-  async function updateStatus(
-    id:string,
-    status:string
-  ) {
+  async function saveRow(row:any) {
     await fetch(
-      "/api/record-status",
+      "/api/trade-in-update",
       {
         method:"POST",
         headers:{
           "Content-Type":"application/json",
         },
-        body:JSON.stringify({
-          table:"trade_ins",
-          id,
-          status,
-        }),
+        body:JSON.stringify(row),
       }
     );
 
     loadData();
+  }
+
+  function updateRow(
+    id:string,
+    field:string,
+    value:any
+  ) {
+    setRows((current)=>
+      current.map((r)=>
+        r.id===id
+          ? {
+              ...r,
+              value,
+            }
+          : r
+      )
+    );
   }
 
   return (
@@ -59,67 +69,104 @@ export default function TradeInsPage() {
         Trade-In Requests
       </h1>
 
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th className="p-4 text-left">Customer</th>
-            <th className="p-4 text-left">Make</th>
-            <th className="p-4 text-left">Model</th>
-            <th className="p-4 text-left">Year</th>
-            <th className="p-4 text-left">Mileage</th>
-            <th className="p-4 text-left">Status</th>
-          </tr>
-        </thead>
+      {rows.map((row)=>(
+        <div
+          key={row.id}
+          className="mb-6 rounded-xl bg-zinc-900 p-6"
+        >
+          <div className="font-bold">
+            {row.customer_name}
+          </div>
 
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <td className="p-4">
-                {row.customer_name}
-              </td>
+          <div>
+            {row.make} {row.model}
+          </div>
 
-              <td className="p-4">
-                {row.make}
-              </td>
+          <div>
+            Year: {row.year}
+          </div>
 
-              <td className="p-4">
-                {row.model}
-              </td>
+          <div>
+            Mileage: {row.mileage}
+          </div>
 
-              <td className="p-4">
-                {row.year}
-              </td>
-
-              <td className="p-4">
-                {row.mileage}
-              </td>
-
-              <td className="p-4">
-                <select
-                  value={row.status ?? "NEW"}
-                  onChange={(e)=>
-                    updateStatus(
-                      row.id,
-                      e.target.value
-                    )
-                  }
-                  className="rounded bg-zinc-800 p-2"
+          <div className="mt-4">
+            <select
+              value={row.status}
+              onChange={(e)=>
+                updateRow(
+                  row.id,
+                  "status",
+                  e.target.value
+                )
+              }
+              className="rounded bg-zinc-800 p-2"
+            >
+              {STATUSES.map((s)=>(
+                <option
+                  key={s}
+                  value={s}
                 >
-                  {STATUSES.map((s)=>(
-                    <option
-                      key={s}
-                      value={s}
-                    >
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
 
-      </table>
+          <input
+            value={
+              row.offer_amount || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "offer_amount",
+                e.target.value
+              )
+            }
+            placeholder="Offer Amount"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            type="date"
+            value={
+              row.follow_up_date || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "follow_up_date",
+                e.target.value
+              )
+            }
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <textarea
+            value={row.notes || ""}
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "notes",
+                e.target.value
+              )
+            }
+            placeholder="Notes"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <button
+            onClick={() =>
+              saveRow(row)
+            }
+            className="mt-4 rounded bg-green-600 px-4 py-2"
+          >
+            Save
+          </button>
+
+        </div>
+      ))}
     </main>
   );
 }
