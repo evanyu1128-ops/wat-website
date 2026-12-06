@@ -122,7 +122,10 @@ function HomeContent() {
               }
               year={vehicle.year}
               mileage="N/A"
-              image="/hero.jpg"
+              image={
+                vehicle.hero_image ||
+                "/hero.jpg"
+              }
               status={vehicle.public_status}
             />
 
