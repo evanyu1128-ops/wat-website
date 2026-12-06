@@ -109,6 +109,10 @@ export default function AdminPage() {
           Activities
         </Link>
 
+        <Link href="/admin/inventory" className="rounded-xl bg-zinc-900 p-6">
+          Vehicle Inventory
+        </Link>
+
       </div>
 
     </main>
