@@ -1,23 +1,22 @@
 import Navbar from "../../../components/Navbar";
 import { notFound } from "next/navigation";
+import { supabase } from "../../../lib/supabase";
 
 async function getVehicle(
   stockNo:string
 ) {
 
-  const res =
-    await fetch(
-      `http://localhost:3001/api/public-vehicle?stock_no=${stockNo}`,
-      {
-        cache:"no-store"
-      }
-    );
+  const result =
+    await supabase
+      .from("vehicles_inventory")
+      .select("*")
+      .eq(
+        "stock_no",
+        stockNo
+      )
+      .single();
 
-  if (!res.ok) {
-    return null;
-  }
-
-  return res.json();
+  return result.data;
 
 }
 
@@ -60,9 +59,7 @@ export default async function VehiclePage({
         />
 
         <h1 className="text-5xl font-bold">
-          {vehicle.make}
-          {" "}
-          {vehicle.model}
+          {vehicle.make} {vehicle.model}
         </h1>
 
         <div className="mt-2 text-zinc-400">
@@ -76,27 +73,23 @@ export default async function VehiclePage({
         <div className="mt-8 grid gap-4 md:grid-cols-3">
 
           <div className="rounded bg-zinc-900 p-4">
-            Stock No:
-            {" "}
-            {vehicle.stock_no}
+            Stock No: {vehicle.stock_no}
           </div>
 
           <div className="rounded bg-zinc-900 p-4">
-            Plate:
-            {" "}
-            {vehicle.plate_no || "N/A"}
+            VIN: {vehicle.vin_no || "N/A"}
           </div>
 
           <div className="rounded bg-zinc-900 p-4">
-            Year:
-            {" "}
-            {vehicle.year}
+            Plate: {vehicle.plate_no || "N/A"}
           </div>
 
           <div className="rounded bg-zinc-900 p-4">
-            Engine:
-            {" "}
-            {vehicle.engine_cc || "N/A"}
+            Year: {vehicle.year}
+          </div>
+
+          <div className="rounded bg-zinc-900 p-4">
+            Engine: {vehicle.engine_cc || "N/A"}
           </div>
 
           <div className="rounded bg-zinc-900 p-4">
