@@ -7,8 +7,14 @@ export async function GET() {
     await supabase
       .from("vehicles_inventory")
       .select("*")
-      .eq("featured_vehicle", true)
-      .eq("show_vehicle", true);
+      .eq(
+        "featured_vehicle",
+        true
+      )
+      .eq(
+        "show_vehicle",
+        true
+      );
 
   return NextResponse.json(
     result.data || []

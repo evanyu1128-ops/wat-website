@@ -7,10 +7,30 @@ export async function GET() {
     await supabase
       .from("vehicles_inventory")
       .select("*")
-      .eq("show_vehicle", true)
-      .neq("public_status", "HIDDEN");
+      .eq("show_vehicle", true);
+
+  const vehicles =
+    (result.data || [])
+      .filter(
+        x => x.public_status !== "HIDDEN"
+      )
+      .sort((a,b) => {
+
+        if (
+          a.featured_vehicle &&
+          !b.featured_vehicle
+        ) return -1;
+
+        if (
+          !a.featured_vehicle &&
+          b.featured_vehicle
+        ) return 1;
+
+        return 0;
+
+      });
 
   return NextResponse.json(
-    result.data || []
+    vehicles
   );
 }
