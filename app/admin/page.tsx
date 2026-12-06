@@ -2,6 +2,7 @@
 
 import { useEffect,useState } from "react";
 import Link from "next/link";
+import LanguageToggle from "../components/LanguageToggle";
 
 export default function AdminPage() {
 
@@ -26,6 +27,8 @@ export default function AdminPage() {
 
   return (
     <main className="min-h-screen bg-black p-10 text-white">
+
+      <LanguageToggle />
 
       <h1 className="mb-8 text-5xl font-bold">
         CRM Dashboard
