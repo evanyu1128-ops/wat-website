@@ -3,10 +3,13 @@
 import { useEffect,useState } from "react";
 import Link from "next/link";
 import LanguageToggle from "../components/LanguageToggle";
+import { useLanguage } from "../components/useLanguage";
 
 export default function AdminPage() {
 
-  const [stats,setStats] =
+  const { t } = useLanguage();
+
+ const [stats,setStats] =
     useState<any>(null);
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export default function AdminPage() {
       <LanguageToggle />
 
       <h1 className="mb-8 text-5xl font-bold">
-        CRM Dashboard
+        {t.dashboard}
       </h1>
 
       {stats && (
@@ -41,7 +44,7 @@ export default function AdminPage() {
             href="/admin/customers"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Customers</div>
+            <div>{t.customers}</div>
             <div className="text-4xl font-bold">
               {stats.customers}
             </div>
@@ -51,7 +54,7 @@ export default function AdminPage() {
             href="/admin/loan-applications"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Loans</div>
+            <div>{t.loans}</div>
             <div className="text-4xl font-bold">
               {stats.loans}
             </div>
@@ -61,7 +64,7 @@ export default function AdminPage() {
             href="/admin/test-drives"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Test Drives</div>
+            <div>{t.testDrives}</div>
             <div className="text-4xl font-bold">
               {stats.testDrives}
             </div>
@@ -71,7 +74,7 @@ export default function AdminPage() {
             href="/admin/trade-ins"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Trade Ins</div>
+            <div>{t.tradeIns}</div>
             <div className="text-4xl font-bold">
               {stats.tradeIns}
             </div>
@@ -81,7 +84,7 @@ export default function AdminPage() {
             href="/admin/activities"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Activities</div>
+            <div>{t.activities}</div>
             <div className="text-4xl font-bold">
               {stats.activities}
             </div>
@@ -91,7 +94,7 @@ export default function AdminPage() {
             href="/admin/inventory"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>Inventory</div>
+            <div>{t.inventory}</div>
             <div className="text-4xl font-bold">
               {stats.inventory}
             </div>

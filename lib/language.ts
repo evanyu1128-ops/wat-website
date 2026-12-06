@@ -1,24 +1,29 @@
 export const translations = {
   en: {
-    dashboard: "Dashboard",
+    dashboard: "CRM Dashboard",
     customers: "Customers",
-    inventory: "Vehicle Inventory",
-    loans: "Loan Applications",
+    loans: "Loans",
     testDrives: "Test Drives",
     tradeIns: "Trade Ins",
     activities: "Activities",
-    documents: "Documents",
-    reports: "Reports"
+    inventory: "Inventory",
+    reports: "Reports",
+    kpi: "KPI Dashboard",
+    documents: "Vehicle Documents",
+    funnel: "Sales Funnel"
   },
+
   ms: {
-    dashboard: "Papan Pemuka",
+    dashboard: "Papan Pemuka CRM",
     customers: "Pelanggan",
-    inventory: "Inventori Kenderaan",
-    loans: "Permohonan Pinjaman",
+    loans: "Pinjaman",
     testDrives: "Pandu Uji",
     tradeIns: "Tukar Beli",
     activities: "Aktiviti",
-    documents: "Dokumen",
-    reports: "Laporan"
+    inventory: "Inventori",
+    reports: "Laporan",
+    kpi: "Papan Pemuka KPI",
+    documents: "Dokumen Kenderaan",
+    funnel: "Corong Jualan"
   }
 };
