@@ -6,13 +6,18 @@ export async function POST(request: Request) {
 
   await supabase
     .from("customers")
-    .insert([
+    .upsert(
+      [
+        {
+          full_name: body.customerName,
+          phone: body.phone,
+          customer_type: "LOAN_APPLICANT",
+        },
+      ],
       {
-        full_name: body.customerName,
-        phone: body.phone,
-        customer_type: "LOAN_APPLICANT",
-      },
-    ]);
+        onConflict: "phone",
+      }
+    );
 
   const { error } = await supabase
     .from("loan_applications")
@@ -24,7 +29,7 @@ export async function POST(request: Request) {
         monthly_income: body.monthlyIncome,
         employer: body.employer,
         preferred_bank: body.preferredBank,
-        finance_type: body.financeType || "BANK_HP",
+        finance_type: body.financeType,
         finance_status: "NEW_APPLICATION",
       },
     ]);
