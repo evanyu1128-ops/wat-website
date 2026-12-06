@@ -131,6 +131,13 @@ export default function AdminPage() {
           Reports
         </Link>
 
+        <Link
+          href="/admin/kpi"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          KPI Dashboard
+        </Link>
+
       </div>
 
     </main>
