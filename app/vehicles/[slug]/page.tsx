@@ -1,4 +1,5 @@
 import Navbar from "../../../components/Navbar";
+import VehicleGallery from "../../../components/VehicleGallery";
 import { notFound } from "next/navigation";
 import { supabase } from "../../../lib/supabase";
 
@@ -49,13 +50,12 @@ export default async function VehiclePage({
 
       <section className="mx-auto max-w-7xl p-10">
 
-        <img
-          src={
+        <VehicleGallery
+          stockNo={vehicle.stock_no}
+          heroImage={
             vehicle.hero_image ||
             "/hero.jpg"
           }
-          alt={vehicle.model}
-          className="mb-6 w-full rounded-2xl"
         />
 
         <h1 className="text-5xl font-bold">
