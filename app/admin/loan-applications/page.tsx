@@ -3,25 +3,55 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
+const STATUSES = [
+  "NEW",
+  "CONTACTED",
+  "QUALIFIED",
+  "WON",
+  "LOST",
+];
+
 export default function LoanApplicationsPage() {
-  const [rows, setRows] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [rows,setRows] = useState<any[]>([]);
+
+  async function loadData() {
+    const { data } = await supabase
+      .from("loan_applications")
+      .select("*")
+      .order("created_at", {
+        ascending: false,
+      });
+
+    setRows(data ?? []);
+  }
 
   useEffect(() => {
-    async function loadData() {
-      const { data } = await supabase
-        .from("loan_applications")
-        .select("*")
-        .order("created_at", {
-          ascending: false,
-        });
-
-      setRows(data ?? []);
-      setLoading(false);
-    }
-
     loadData();
   }, []);
+
+  async function updateStatus(
+    id:string,
+    status:string
+  ) {
+    await fetch(
+      "/api/lead-status",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":
+            "application/json",
+        },
+        body:JSON.stringify({
+          table:
+            "loan_applications",
+          id,
+          status,
+        }),
+      }
+    );
+
+    loadData();
+  }
 
   return (
     <main className="min-h-screen bg-black p-10 text-white">
@@ -29,66 +59,83 @@ export default function LoanApplicationsPage() {
         Loan Applications
       </h1>
 
-      {loading ? (
-        <div>Loading...</div>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="bg-zinc-900">
-                <th className="p-4 text-left">
-                  Customer
-                </th>
+      <table className="w-full">
+        <thead>
+          <tr>
+            <th className="p-4 text-left">
+              Customer
+            </th>
 
-                <th className="p-4 text-left">
-                  Vehicle
-                </th>
+            <th className="p-4 text-left">
+              Vehicle
+            </th>
 
-                <th className="p-4 text-left">
-                  Phone
-                </th>
+            <th className="p-4 text-left">
+              Phone
+            </th>
 
-                <th className="p-4 text-left">
-                  Income
-                </th>
+            <th className="p-4 text-left">
+              Bank
+            </th>
 
-                <th className="p-4 text-left">
-                  Bank
-                </th>
-              </tr>
-            </thead>
+            <th className="p-4 text-left">
+              Status
+            </th>
+          </tr>
+        </thead>
 
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border-b border-zinc-800"
+        <tbody>
+          {rows.map((row) => (
+            <tr
+              key={
+                row.id ||
+                row.customer_name
+              }
+            >
+              <td className="p-4">
+                {row.customer_name}
+              </td>
+
+              <td className="p-4">
+                {row.vehicle}
+              </td>
+
+              <td className="p-4">
+                {row.phone}
+              </td>
+
+              <td className="p-4">
+                {row.preferred_bank}
+              </td>
+
+              <td className="p-4">
+                <select
+                  value={
+                    row.status
+                  }
+                  onChange={(e)=>
+                    updateStatus(
+                      row.id,
+                      e.target.value
+                    )
+                  }
+                  className="rounded bg-zinc-800 p-2"
                 >
-                  <td className="p-4">
-                    {row.customer_name}
-                  </td>
-
-                  <td className="p-4">
-                    {row.vehicle}
-                  </td>
-
-                  <td className="p-4">
-                    {row.phone}
-                  </td>
-
-                  <td className="p-4">
-                    {row.monthly_income}
-                  </td>
-
-                  <td className="p-4">
-                    {row.preferred_bank}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                  {STATUSES.map(
+                    (status) => (
+                      <option
+                        key={status}
+                      >
+                        {status}
+                      </option>
+                    )
+                  )}
+                </select>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </main>
   );
 }
