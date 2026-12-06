@@ -154,6 +154,13 @@ export default function AdminPage() {
           Vehicle Documents
         </Link>
 
+        <Link
+          href="/admin/compliance"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Compliance Dashboard
+        </Link>
+
       </div>
 
     </main>
