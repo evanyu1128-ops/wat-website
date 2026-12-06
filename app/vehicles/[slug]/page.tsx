@@ -31,7 +31,7 @@ export default async function VehiclePage({
 
 I am interested in:
 
-${vehicle.title}
+${vehicle.make} ${vehicle.model}
 ${vehicle.price}`
     );
 
@@ -46,7 +46,7 @@ ${vehicle.price}`
         <div className="relative h-[500px] overflow-hidden rounded-2xl">
           <Image
             src={vehicle.image}
-            alt={vehicle.title}
+            alt={vehicle.model}
             fill
             sizes="100vw"
             priority
@@ -68,25 +68,81 @@ ${vehicle.price}`
           </span>
         </div>
 
-        <h1 className="mt-10 text-5xl font-bold">
-          {vehicle.title}
+        <h1 className="mt-8 text-5xl font-bold">
+          {vehicle.make} {vehicle.model}
         </h1>
+
+        <p className="mt-2 text-xl text-zinc-400">
+          {vehicle.variant}
+        </p>
 
         <p className="mt-4 text-4xl font-bold">
           {vehicle.price}
         </p>
 
-        <div className="mt-8 grid grid-cols-3 gap-4">
+        <div className="mt-10 grid gap-4 md:grid-cols-4">
           <div className="rounded-xl bg-zinc-900 p-4">
-            Year: {vehicle.year}
+            <div className="text-zinc-400">Stock No</div>
+            <div>{vehicle.stockNo}</div>
           </div>
 
           <div className="rounded-xl bg-zinc-900 p-4">
-            Mileage: {vehicle.mileage}
+            <div className="text-zinc-400">Plate No</div>
+            <div>{vehicle.plateNo}</div>
           </div>
 
           <div className="rounded-xl bg-zinc-900 p-4">
-            {vehicle.status}
+            <div className="text-zinc-400">Year</div>
+            <div>{vehicle.year}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Mileage</div>
+            <div>{vehicle.mileage}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Vehicle Type</div>
+            <div>{vehicle.type}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Transmission</div>
+            <div>{vehicle.transmission}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Fuel Type</div>
+            <div>{vehicle.fuelType}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Engine</div>
+            <div>{vehicle.engineCapacity}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Seats</div>
+            <div>{vehicle.seats}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Colour</div>
+            <div>{vehicle.colour}</div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Loan</div>
+            <div>
+              {vehicle.loanAvailable ? "Available" : "No"}
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-zinc-900 p-4">
+            <div className="text-zinc-400">Insurance</div>
+            <div>
+              {vehicle.insuranceAvailable ? "Available" : "No"}
+            </div>
           </div>
         </div>
 
