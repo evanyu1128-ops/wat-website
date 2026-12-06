@@ -94,6 +94,52 @@ export default function InventoryPage() {
             Price RM {row.price}
           </div>
 
+
+          <div className="mt-4 rounded bg-zinc-800 p-3">
+            VIN: {row.vin_no || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Chassis: {row.chassis_no || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Engine: {row.engine_no || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Plate: {row.plate_no || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Transmission: {row.transmission || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Fuel Type: {row.fuel_type || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Engine CC: {row.engine_cc || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Supplier: {row.supplier_name || "N/A"}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Purchase Cost: RM {row.purchase_cost || 0}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Recon Cost: RM {row.recon_cost || 0}
+          </div>
+
+          <div className="mt-2 rounded bg-zinc-800 p-3">
+            Expected Margin: RM {row.expected_margin || 0}
+          </div>
+
+
           <select
             value={row.status}
             onChange={(e)=>
