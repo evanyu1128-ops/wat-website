@@ -17,6 +17,7 @@ export default function CustomerPage({
   const [tasks,setTasks] = useState<any[]>([]);
   const [vehicles,setVehicles] = useState<any[]>([]);
 const [reservedVehicles,setReservedVehicles] = useState<any[]>([]);
+const [activities,setActivities] = useState<any[]>([]);
 
   const [newNote,setNewNote] = useState("");
   const [newTask,setNewTask] = useState("");
@@ -312,6 +313,33 @@ const [reservedVehicles,setReservedVehicles] = useState<any[]>([]);
         ))}
       </div>
 
+
+
+
+      <div className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Activity Timeline
+        </h2>
+
+        {activities.map((a:any)=>(
+          <div
+            key={a.id}
+            className="mb-3 rounded bg-zinc-800 p-3"
+          >
+            <div>
+              {a.activity_type}
+            </div>
+
+            <div>
+              {a.description}
+            </div>
+
+            <div>
+              {a.created_at}
+            </div>
+          </div>
+        ))}
+      </div>
 
 
       <div className="mt-8 rounded-xl bg-zinc-900 p-6">
