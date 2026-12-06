@@ -1,12 +1,27 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
 
-export default async function LoanApplicationsPage() {
-  const { data } = await supabase
-    .from("loan_applications")
-    .select("*")
-    .order("created_at", {
-      ascending: false,
-    });
+export default function LoanApplicationsPage() {
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      const { data } = await supabase
+        .from("loan_applications")
+        .select("*")
+        .order("created_at", {
+          ascending: false,
+        });
+
+      setRows(data ?? []);
+      setLoading(false);
+    }
+
+    loadData();
+  }, []);
 
   return (
     <main className="min-h-screen bg-black p-10 text-white">
@@ -14,58 +29,66 @@ export default async function LoanApplicationsPage() {
         Loan Applications
       </h1>
 
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="bg-zinc-900">
-              <th className="p-4 text-left">
-                Customer
-              </th>
-              <th className="p-4 text-left">
-                Vehicle
-              </th>
-              <th className="p-4 text-left">
-                Phone
-              </th>
-              <th className="p-4 text-left">
-                Income
-              </th>
-              <th className="p-4 text-left">
-                Bank
-              </th>
-            </tr>
-          </thead>
+      {loading ? (
+        <div>Loading...</div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-zinc-900">
+                <th className="p-4 text-left">
+                  Customer
+                </th>
 
-          <tbody>
-            {(data ?? []).map((row) => (
-              <tr
-                key={row.id}
-                className="border-b border-zinc-800"
-              >
-                <td className="p-4">
-                  {row.customer_name}
-                </td>
+                <th className="p-4 text-left">
+                  Vehicle
+                </th>
 
-                <td className="p-4">
-                  {row.vehicle}
-                </td>
+                <th className="p-4 text-left">
+                  Phone
+                </th>
 
-                <td className="p-4">
-                  {row.phone}
-                </td>
+                <th className="p-4 text-left">
+                  Income
+                </th>
 
-                <td className="p-4">
-                  {row.monthly_income}
-                </td>
-
-                <td className="p-4">
-                  {row.preferred_bank}
-                </td>
+                <th className="p-4 text-left">
+                  Bank
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+
+            <tbody>
+              {rows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="border-b border-zinc-800"
+                >
+                  <td className="p-4">
+                    {row.customer_name}
+                  </td>
+
+                  <td className="p-4">
+                    {row.vehicle}
+                  </td>
+
+                  <td className="p-4">
+                    {row.phone}
+                  </td>
+
+                  <td className="p-4">
+                    {row.monthly_income}
+                  </td>
+
+                  <td className="p-4">
+                    {row.preferred_bank}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </main>
   );
 }
