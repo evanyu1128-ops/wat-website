@@ -1,6 +1,7 @@
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
 import { vehicles } from "../data/vehicles";
+import Image from "next/image";
 
 export default function Home() {
   const featured = vehicles.slice(0, 3);
@@ -9,21 +10,33 @@ export default function Home() {
     <main className="min-h-screen bg-black text-white">
       <Navbar />
 
-      <section className="px-10 py-24 text-center">
-        <h1 className="mb-6 text-7xl font-bold">
-          Premium Pre-Owned Vehicles
-        </h1>
+      <section className="relative h-[700px]">
+        <Image
+          src="/hero.jpg"
+          alt="WAT Automotive"
+          fill
+          priority
+          className="object-cover"
+        />
 
-        <p className="mb-10 text-xl text-zinc-400">
-          Quality vehicles. Trusted dealership.
-        </p>
+        <div className="absolute inset-0 bg-black/60" />
 
-        <a
-          href="/vehicles"
-          className="inline-block rounded-lg bg-white px-8 py-4 font-bold text-black"
-        >
-          Browse Inventory
-        </a>
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <h1 className="mb-6 text-7xl font-bold">
+            WAT Automotive
+          </h1>
+
+          <p className="mb-10 text-2xl text-zinc-200">
+            Premium Pre-Owned Vehicles
+          </p>
+
+          <a
+            href="/vehicles"
+            className="rounded-xl bg-white px-8 py-4 text-black font-bold"
+          >
+            Browse Inventory
+          </a>
+        </div>
       </section>
 
       <section className="px-10 py-20">
