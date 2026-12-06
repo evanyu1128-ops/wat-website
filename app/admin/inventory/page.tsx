@@ -17,6 +17,7 @@ export default function InventoryPage() {
     useState<any[]>([]);
 
   async function loadData() {
+
     const { data } =
       await supabase
         .from("vehicles_inventory")
@@ -35,22 +36,33 @@ export default function InventoryPage() {
     loadData();
   }, []);
 
-  async function updateStatus(
-    row:any,
-    status:string
+  function updateRow(
+    id:string,
+    field:string,
+    value:any
   ) {
+    setRows((current)=>
+      current.map((r)=>
+        r.id===id
+          ? {
+              ...r,
+              [field]:value,
+            }
+          : r
+      )
+    );
+  }
+
+  async function saveRow(row:any) {
 
     await fetch(
-      "/api/inventory-update",
+      "/api/inventory-sale",
       {
         method:"POST",
         headers:{
           "Content-Type":"application/json",
         },
-        body:JSON.stringify({
-          ...row,
-          status,
-        }),
+        body:JSON.stringify(row),
       }
     );
 
@@ -79,22 +91,15 @@ export default function InventoryPage() {
           </div>
 
           <div>
-            Year: {row.year}
-          </div>
-
-          <div>
-            Colour: {row.colour}
-          </div>
-
-          <div>
-            RM {row.price}
+            Price RM {row.price}
           </div>
 
           <select
             value={row.status}
             onChange={(e)=>
-              updateStatus(
-                row,
+              updateRow(
+                row.id,
+                "status",
                 e.target.value
               )
             }
@@ -109,6 +114,58 @@ export default function InventoryPage() {
               </option>
             ))}
           </select>
+
+          <input
+            value={
+              row.customer_name || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "customer_name",
+                e.target.value
+              )
+            }
+            placeholder="Customer Name"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            type="date"
+            value={
+              row.sold_date || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "sold_date",
+                e.target.value
+              )
+            }
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            value={
+              row.sale_price || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "sale_price",
+                e.target.value
+              )
+            }
+            placeholder="Sale Price"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <button
+            onClick={() => saveRow(row)}
+            className="mt-4 rounded bg-green-600 px-4 py-2"
+          >
+            Save
+          </button>
 
         </div>
 
