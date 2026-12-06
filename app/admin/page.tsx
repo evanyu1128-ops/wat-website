@@ -123,8 +123,17 @@ export default function AdminPage() {
           Vehicle Inventory
         </Link>
 
+      
+        <Link
+          href="/admin/reports"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Reports
+        </Link>
+
       </div>
 
     </main>
+
   );
 }
