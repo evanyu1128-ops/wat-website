@@ -10,17 +10,42 @@ export default function TradeInValuation() {
   const [name,setName] = useState("");
   const [phone,setPhone] = useState("");
 
-  const canSubmit =
-    make &&
-    model &&
-    year &&
-    mileage &&
-    name &&
-    phone;
+  const [loading,setLoading] = useState(false);
+  const [success,setSuccess] = useState(false);
 
-  const whatsappUrl =
-    "https://wa.me/60197585987?text=" +
-    encodeURIComponent(
+  async function submitTradeIn() {
+    try {
+      setLoading(true);
+
+      const response =
+        await fetch(
+          "/api/trade-ins",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type":
+                "application/json",
+            },
+            body: JSON.stringify({
+              make,
+              model,
+              year,
+              mileage,
+              customerName: name,
+              phone,
+            }),
+          }
+        );
+
+      if (!response.ok) {
+        throw new Error();
+      }
+
+      setSuccess(true);
+
+      window.open(
+        "https://wa.me/60197585987?text=" +
+        encodeURIComponent(
 `Trade-In Valuation Request
 
 Customer:
@@ -40,7 +65,13 @@ ${year}
 
 Mileage:
 ${mileage}`
-    );
+        ),
+        "_blank"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="mt-10 rounded-2xl bg-zinc-900 p-6">
@@ -92,22 +123,29 @@ ${mileage}`
           className="rounded-lg bg-zinc-800 p-3"
         />
 
-        {canSubmit ? (
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            className="rounded-lg bg-white px-5 py-3 text-center font-bold text-black"
-          >
-            Request Trade-In Valuation
-          </a>
-        ) : (
-          <button
-            disabled
-            className="rounded-lg bg-zinc-700 px-5 py-3"
-          >
-            Complete All Fields
-          </button>
+        {success && (
+          <div className="rounded-lg bg-green-700 p-3">
+            Trade-in request submitted.
+          </div>
         )}
+
+        <button
+          disabled={
+            !make ||
+            !model ||
+            !year ||
+            !mileage ||
+            !name ||
+            !phone ||
+            loading
+          }
+          onClick={submitTradeIn}
+          className="rounded-lg bg-white px-5 py-3 font-bold text-black disabled:bg-zinc-700 disabled:text-white"
+        >
+          {loading
+            ? "Submitting..."
+            : "Request Trade-In Valuation"}
+        </button>
 
       </div>
     </div>
