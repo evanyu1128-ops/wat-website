@@ -20,8 +20,8 @@ export default function TradeInsPage() {
     const { data } = await supabase
       .from("trade_ins")
       .select("*")
-      .order("created_at",{
-        ascending:false,
+      .order("created_at", {
+        ascending: false,
       });
 
     setRows(data ?? []);
@@ -30,6 +30,23 @@ export default function TradeInsPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  function updateRow(
+    id:string,
+    field:string,
+    value:any
+  ) {
+    setRows((current) =>
+      current.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              [field]: value,
+            }
+          : r
+      )
+    );
+  }
 
   async function saveRow(row:any) {
     await fetch(
@@ -43,24 +60,7 @@ export default function TradeInsPage() {
       }
     );
 
-    loadData();
-  }
-
-  function updateRow(
-    id:string,
-    field:string,
-    value:any
-  ) {
-    setRows((current)=>
-      current.map((r)=>
-        r.id===id
-          ? {
-              ...r,
-              value,
-            }
-          : r
-      )
-    );
+    await loadData();
   }
 
   return (
@@ -69,7 +69,7 @@ export default function TradeInsPage() {
         Trade-In Requests
       </h1>
 
-      {rows.map((row)=>(
+      {rows.map((row) => (
         <div
           key={row.id}
           className="mb-6 rounded-xl bg-zinc-900 p-6"
@@ -90,33 +90,29 @@ export default function TradeInsPage() {
             Mileage: {row.mileage}
           </div>
 
-          <div className="mt-4">
-            <select
-              value={row.status}
-              onChange={(e)=>
-                updateRow(
-                  row.id,
-                  "status",
-                  e.target.value
-                )
-              }
-              className="rounded bg-zinc-800 p-2"
-            >
-              {STATUSES.map((s)=>(
-                <option
-                  key={s}
-                  value={s}
-                >
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            value={row.status ?? "NEW"}
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "status",
+                e.target.value
+              )
+            }
+            className="mt-4 rounded bg-zinc-800 p-2"
+          >
+            {STATUSES.map((s)=>(
+              <option
+                key={s}
+                value={s}
+              >
+                {s}
+              </option>
+            ))}
+          </select>
 
           <input
-            value={
-              row.offer_amount || ""
-            }
+            value={row.offer_amount || ""}
             onChange={(e)=>
               updateRow(
                 row.id,
@@ -130,9 +126,7 @@ export default function TradeInsPage() {
 
           <input
             type="date"
-            value={
-              row.follow_up_date || ""
-            }
+            value={row.follow_up_date || ""}
             onChange={(e)=>
               updateRow(
                 row.id,
@@ -160,7 +154,7 @@ export default function TradeInsPage() {
             onClick={() =>
               saveRow(row)
             }
-            className="mt-4 rounded bg-green-600 px-4 py-2"
+            ="mt-4 rounded bg-green-600 px-4 py-2"
           >
             Save
           </button>
