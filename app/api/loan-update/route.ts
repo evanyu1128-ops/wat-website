@@ -14,6 +14,18 @@ export async function POST(request: Request) {
     })
     .eq("id", body.id);
 
+  await supabase
+    .from("activities")
+    .insert([
+      {
+        activity_type: "LOAN",
+        description:
+          body.customer_name +
+          " → " +
+          body.finance_status,
+      },
+    ]);
+
   if (error) {
     return NextResponse.json(error,{
       status:500,

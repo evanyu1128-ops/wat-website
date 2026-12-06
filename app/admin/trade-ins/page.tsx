@@ -49,6 +49,13 @@ export default function TradeInsPage() {
   }
 
   async function saveRow(row: any) {
+    
+console.log(
+  "SAVE_ROW",
+  JSON.stringify(row, null, 2)
+);
+
+
     await fetch(
       "/api/trade-in-update",
       {
@@ -73,7 +80,7 @@ export default function TradeInsPage() {
       {rows.map((row) => (
         <div
           key={row.id}
-          className="mb-6 rounded-xl bg-zinc-900 p-6"
+          className="mb-6 rounded-xl bg-zinc-900 p-6 max-w-4xl"
         >
           <div className="font-bold">
             {row.customer_name}

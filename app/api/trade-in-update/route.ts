@@ -14,6 +14,25 @@ export async function POST(request: Request) {
     })
     .eq("id", body.id);
 
+  if (body.status) {
+    await supabase
+      .from("activities")
+      .insert([
+        {
+          activity_type: "TRADE_IN",
+          description:
+            body.customer_name +
+            " → " +
+            body.status +
+            (
+              body.offer_amount
+                ? " RM" + body.offer_amount
+                : ""
+            ),
+        },
+      ]);
+  }
+
   if (error) {
     return NextResponse.json(error,{
       status:500,
