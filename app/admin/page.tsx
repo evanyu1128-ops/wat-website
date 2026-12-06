@@ -2,14 +2,10 @@
 
 import { useEffect,useState } from "react";
 import Link from "next/link";
-import LanguageToggle from "../components/LanguageToggle";
-import { useLanguage } from "../components/useLanguage";
 
 export default function AdminPage() {
 
-  const { t } = useLanguage();
-
- const [stats,setStats] =
+  const [stats,setStats] =
     useState<any>(null);
 
   useEffect(() => {
@@ -31,10 +27,10 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-black p-10 text-white">
 
-      <LanguageToggle />
+      
 
       <h1 className="mb-8 text-5xl font-bold">
-        {t.dashboard}
+        CRM Dashboard
       </h1>
 
       {stats && (
@@ -44,7 +40,7 @@ export default function AdminPage() {
             href="/admin/customers"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.customers}</div>
+            <div>Customers</div>
             <div className="text-4xl font-bold">
               {stats.customers}
             </div>
@@ -54,7 +50,7 @@ export default function AdminPage() {
             href="/admin/loan-applications"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.loans}</div>
+            <div>Loans</div>
             <div className="text-4xl font-bold">
               {stats.loans}
             </div>
@@ -64,7 +60,7 @@ export default function AdminPage() {
             href="/admin/test-drives"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.testDrives}</div>
+            <div>Test Drives</div>
             <div className="text-4xl font-bold">
               {stats.testDrives}
             </div>
@@ -74,7 +70,7 @@ export default function AdminPage() {
             href="/admin/trade-ins"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.tradeIns}</div>
+            <div>Trade Ins</div>
             <div className="text-4xl font-bold">
               {stats.tradeIns}
             </div>
@@ -84,7 +80,7 @@ export default function AdminPage() {
             href="/admin/activities"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.activities}</div>
+            <div>Activities</div>
             <div className="text-4xl font-bold">
               {stats.activities}
             </div>
@@ -94,7 +90,7 @@ export default function AdminPage() {
             href="/admin/inventory"
             className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
           >
-            <div>{t.inventory}</div>
+            <div>Inventory</div>
             <div className="text-4xl font-bold">
               {stats.inventory}
             </div>
