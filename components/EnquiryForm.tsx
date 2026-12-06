@@ -9,7 +9,7 @@ export default function EnquiryForm() {
   const [message,setMessage] = useState("");
 
   const whatsappUrl =
-    "https://wa.me/60123456789?text=" +
+    "https://wa.me/60197585987?text=" +
     encodeURIComponent(
       `Name: ${name}
 Email: ${email}
