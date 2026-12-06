@@ -34,78 +34,78 @@ export default function AdminPage() {
       {stats && (
         <div className="mb-10 grid gap-4 md:grid-cols-5">
 
-          <div className="rounded-xl bg-zinc-900 p-6">
+          <Link
+            href="/admin/customers"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
             <div>Customers</div>
             <div className="text-4xl font-bold">
               {stats.customers}
             </div>
-          </div>
+          </Link>
 
-          <div className="rounded-xl bg-zinc-900 p-6">
+          <Link
+            href="/admin/loan-applications"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
             <div>Loans</div>
             <div className="text-4xl font-bold">
               {stats.loans}
             </div>
-          </div>
+          </Link>
 
-          <div className="rounded-xl bg-zinc-900 p-6">
+          <Link
+            href="/admin/test-drives"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
             <div>Test Drives</div>
             <div className="text-4xl font-bold">
               {stats.testDrives}
             </div>
-          </div>
+          </Link>
 
-          <div className="rounded-xl bg-zinc-900 p-6">
+          <Link
+            href="/admin/trade-ins"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
             <div>Trade Ins</div>
             <div className="text-4xl font-bold">
               {stats.tradeIns}
             </div>
-          </div>
+          </Link>
 
-          <div className="rounded-xl bg-zinc-900 p-6">
+          <Link
+            href="/admin/activities"
+            className="rounded-xl bg-zinc-900 p-6 hover:bg-zinc-800"
+          >
             <div>Activities</div>
             <div className="text-4xl font-bold">
               {stats.activities}
             </div>
-          </div>
+          </Link>
 
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-3">
 
-        <Link
-          href="/admin/customers"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
+        <Link href="/admin/customers" className="rounded-xl bg-zinc-900 p-6">
           Customers
         </Link>
 
-        <Link
-          href="/admin/loan-applications"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
+        <Link href="/admin/loan-applications" className="rounded-xl bg-zinc-900 p-6">
           Loan Applications
         </Link>
 
-        <Link
-          href="/admin/test-drives"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
+        <Link href="/admin/test-drives" className="rounded-xl bg-zinc-900 p-6">
           Test Drives
         </Link>
 
-        <Link
-          href="/admin/trade-ins"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
+        <Link href="/admin/trade-ins" className="rounded-xl bg-zinc-900 p-6">
           Trade Ins
         </Link>
 
-        <Link
-          href="/admin/activities"
-          className="rounded-xl bg-zinc-900 p-6"
-        >
+        <Link href="/admin/activities" className="rounded-xl bg-zinc-900 p-6">
           Activities
         </Link>
 
