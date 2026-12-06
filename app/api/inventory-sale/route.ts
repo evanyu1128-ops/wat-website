@@ -11,6 +11,9 @@ export async function POST(request: Request) {
       customer_name: body.customer_name,
       sold_date: body.sold_date,
       sale_price: body.sale_price,
+      reserved_by: body.reserved_by,
+      reserved_date: body.reserved_date,
+      booking_reference: body.booking_reference,
     })
     .eq("id", body.id);
 
@@ -19,24 +22,17 @@ export async function POST(request: Request) {
       .from("activities")
       .insert([
         {
-          activity_type: "VEHICLE_SALE",
+          activity_type:"INVENTORY",
           description:
             body.stock_no +
-            " sold to " +
-            body.customer_name +
-            " RM" +
-            body.sale_price,
+            " -> " +
+            body.status,
         },
       ]);
   }
 
-  if (error) {
-    return NextResponse.json(error,{
-      status:500,
-    });
-  }
-
   return NextResponse.json({
-    success:true,
+    success: !error,
+    error,
   });
 }

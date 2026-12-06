@@ -160,6 +160,53 @@ export default function InventoryPage() {
             className="mt-4 w-full rounded bg-zinc-800 p-3"
           />
 
+
+          <input
+            value={
+              row.reserved_by || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "reserved_by",
+                e.target.value
+              )
+            }
+            placeholder="Reserved By"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            type="date"
+            value={
+              row.reserved_date || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "reserved_date",
+                e.target.value
+              )
+            }
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            value={
+              row.booking_reference || ""
+            }
+            onChange={(e)=>
+              updateRow(
+                row.id,
+                "booking_reference",
+                e.target.value
+              )
+            }
+            placeholder="Booking Reference"
+            className="mt-4 w-full rounded bg-zinc-800 p-3"
+          />
+
+
           <button
             onClick={() => saveRow(row)}
             className="mt-4 rounded bg-green-600 px-4 py-2"
