@@ -1,13 +1,19 @@
+import Navbar from "../../components/Navbar";
+
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-black text-white p-10">
-      <h1 className="text-5xl font-bold mb-8">
-        About WAT Automotive
-      </h1>
+    <main className="min-h-screen bg-black text-white">
+      <Navbar />
 
-      <p className="text-zinc-400">
-        Premium pre-owned vehicle dealership.
-      </p>
+      <div className="p-10">
+        <h1 className="mb-8 text-5xl font-bold">
+          About WAT Automotive
+        </h1>
+
+        <p className="text-zinc-400">
+          Premium pre-owned vehicle dealership.
+        </p>
+      </div>
     </main>
   );
 }
