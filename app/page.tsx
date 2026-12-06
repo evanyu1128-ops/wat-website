@@ -1,5 +1,6 @@
 import Navbar from "../components/Navbar";
 import VehicleCard from "../components/VehicleCard";
+import DealerProfile from "../components/DealerProfile";
 import { vehicles } from "../data/vehicles";
 import Image from "next/image";
 
@@ -32,7 +33,7 @@ export default function Home() {
 
           <a
             href="/vehicles"
-            className="rounded-xl bg-white px-8 py-4 text-black font-bold"
+            className="rounded-xl bg-white px-8 py-4 font-bold text-black"
           >
             Browse Inventory
           </a>
@@ -58,6 +59,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <DealerProfile />
     </main>
   );
 }
