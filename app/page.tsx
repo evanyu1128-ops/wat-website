@@ -3,6 +3,7 @@ import VehicleCard from "../components/VehicleCard";
 import DealerProfile from "../components/DealerProfile";
 import DealerContact from "../components/DealerContact";
 import EnquiryForm from "../components/EnquiryForm";
+import Footer from "../components/Footer";
 import { vehicles } from "../data/vehicles";
 import Image from "next/image";
 
@@ -67,6 +68,8 @@ export default function Home() {
       <DealerContact />
 
       <EnquiryForm />
+
+      <Footer />
     </main>
   );
 }
