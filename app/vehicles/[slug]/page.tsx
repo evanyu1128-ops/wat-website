@@ -1,6 +1,7 @@
 import Navbar from "../../../components/Navbar";
 import LoanCalculator from "../../../components/LoanCalculator";
 import InsuranceCalculator from "../../../components/InsuranceCalculator";
+import TestDriveBooking from "../../../components/TestDriveBooking";
 import Image from "next/image";
 import { vehicles } from "../../../data/vehicles";
 import { notFound } from "next/navigation";
@@ -165,6 +166,10 @@ ${vehicle.price}`
         <InsuranceCalculator
           vehiclePrice={vehicle.price}
           engineCapacity={vehicle.engineCapacity}
+        />
+
+        <TestDriveBooking
+          vehicleName={vehicle.make + " " + vehicle.model}
         />
 
         <div className="mt-10">
