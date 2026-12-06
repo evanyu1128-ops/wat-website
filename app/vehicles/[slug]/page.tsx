@@ -148,6 +148,18 @@ ${vehicle.price}`
           </div>
         </div>
 
+        <div className="mt-10 rounded-2xl bg-zinc-900 p-6">
+          <h2 className="mb-4 text-2xl font-bold">Vehicle Highlights</h2>
+
+          <div className="grid gap-3 md:grid-cols-2">
+            {vehicle.highlights.map((item:string)=>(
+              <div key={item} className="rounded-lg bg-zinc-800 p-3">
+                ✓ {item}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <LoanCalculator vehiclePrice={vehicle.price} />
 
         <InsuranceCalculator

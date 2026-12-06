@@ -28,7 +28,15 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   },
   {
     stockNo: "WAT-002",
@@ -59,7 +67,15 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   },
   {
     stockNo: "WAT-003",
@@ -90,7 +106,15 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   },
   {
     stockNo: "WAT-004",
@@ -121,7 +145,15 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   },
   {
     stockNo: "WAT-005",
@@ -152,7 +184,15 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   },
   {
     stockNo: "WAT-006",
@@ -183,6 +223,14 @@ export const vehicles = [
     insuranceExpiry: "2027-08-01",
     engineCondition: "Excellent",
     transmissionCondition: "Excellent",
-    airconCondition: "Excellent"
+    airconCondition: "Excellent",
+    highlights: [
+      "1 Owner",
+      "Accident Free",
+      "Flood Free",
+      "Service Records Available",
+      "Spare Key Included",
+      "Loan Available"
+    ]
   }
 ];
