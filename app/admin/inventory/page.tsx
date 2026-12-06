@@ -141,6 +141,114 @@ export default function InventoryPage() {
 
 
 
+
+          <div className="mt-6 rounded-xl border border-blue-700 p-4">
+
+            <div className="mb-3 text-lg font-bold">
+              Vehicle Master Editor
+            </div>
+
+            <input
+              value={row.variant || ""}
+              onChange={(e)=>updateRow(row.id,"variant",e.target.value)}
+              placeholder="Variant"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.supplier_name || ""}
+              onChange={(e)=>updateRow(row.id,"supplier_name",e.target.value)}
+              placeholder="Supplier Name"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.supplier_contact || ""}
+              onChange={(e)=>updateRow(row.id,"supplier_contact",e.target.value)}
+              placeholder="Supplier Contact"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              type="date"
+              value={row.purchase_date || ""}
+              onChange={(e)=>updateRow(row.id,"purchase_date",e.target.value)}
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.insurance_company || ""}
+              onChange={(e)=>updateRow(row.id,"insurance_company",e.target.value)}
+              placeholder="Insurance Company"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.insurance_policy_no || ""}
+              onChange={(e)=>updateRow(row.id,"insurance_policy_no",e.target.value)}
+              placeholder="Insurance Policy Number"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              type="date"
+              value={row.insurance_expiry || ""}
+              onChange={(e)=>updateRow(row.id,"insurance_expiry",e.target.value)}
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.insurance_premium || ""}
+              onChange={(e)=>updateRow(row.id,"insurance_premium",e.target.value)}
+              placeholder="Insurance Premium"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.roadtax_no || ""}
+              onChange={(e)=>updateRow(row.id,"roadtax_no",e.target.value)}
+              placeholder="Road Tax Number"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              type="date"
+              value={row.roadtax_expiry || ""}
+              onChange={(e)=>updateRow(row.id,"roadtax_expiry",e.target.value)}
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.roadtax_cost || ""}
+              onChange={(e)=>updateRow(row.id,"roadtax_cost",e.target.value)}
+              placeholder="Road Tax Cost"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.puspakom_type || ""}
+              onChange={(e)=>updateRow(row.id,"puspakom_type",e.target.value)}
+              placeholder="PUSPAKOM Type"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              value={row.puspakom_result || ""}
+              onChange={(e)=>updateRow(row.id,"puspakom_result",e.target.value)}
+              placeholder="PUSPAKOM Result"
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+            <input
+              type="date"
+              value={row.puspakom_expiry || ""}
+              onChange={(e)=>updateRow(row.id,"puspakom_expiry",e.target.value)}
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            />
+
+          </div>
+
+
           <div className="mt-6 rounded-xl border border-zinc-700 p-4">
 
             <div className="mb-3 text-lg font-bold">

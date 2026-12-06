@@ -27,7 +27,32 @@ export async function POST(request: Request) {
       show_documents: body.show_documents,
       show_finance: body.show_finance,
       featured_vehicle: body.featured_vehicle,
-      public_status: body.public_status
+      public_status: body.public_status,
+
+      variant: body.variant,
+
+      supplier_name: body.supplier_name,
+      supplier_contact: body.supplier_contact,
+      purchase_date: body.purchase_date,
+
+      insurance_company: body.insurance_company,
+      insurance_policy_no: body.insurance_policy_no,
+      insurance_expiry: body.insurance_expiry,
+      insurance_premium: body.insurance_premium,
+
+      roadtax_no: body.roadtax_no,
+      roadtax_expiry: body.roadtax_expiry,
+      roadtax_cost: body.roadtax_cost,
+
+      puspakom_type: body.puspakom_type,
+      puspakom_result: body.puspakom_result,
+      puspakom_expiry: body.puspakom_expiry,
+
+      inspection_date: body.inspection_date,
+
+      warranty_expiry: body.warranty_expiry,
+
+      actual_margin: body.actual_margin
     })
     .eq("id", body.id);
 
