@@ -12,17 +12,17 @@ export async function POST(request: Request) {
   const { error } = await supabase
     .from(body.table)
     .update({
-      body.status,
+      [updateField]: body.status,
     })
     .eq("id", body.id);
 
   if (error) {
-    return NextResponse.json(error,{
-      status:500,
+    return NextResponse.json(error, {
+      status: 500,
     });
   }
 
   return NextResponse.json({
-    success:true,
+    success: true,
   });
 }
