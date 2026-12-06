@@ -18,7 +18,7 @@ export default function Home() {
       <section className="relative h-[700px]">
         <Image
           src="/hero.jpg"
-          alt="WAT Automotive"
+          alt="Wangsa Auto Trading 王勝車行"
           fill
           priority
           className="object-cover"
@@ -28,7 +28,7 @@ export default function Home() {
 
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           <h1 className="mb-6 text-7xl font-bold">
-            WAT Automotive
+            Wangsa Auto Trading 王勝車行
           </h1>
 
           <p className="mb-10 text-2xl text-zinc-200">
