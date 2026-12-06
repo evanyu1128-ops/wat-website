@@ -15,6 +15,7 @@ export default function CustomerPage({
   const [tradeIns,setTradeIns] = useState<any[]>([]);
   const [notes,setNotes] = useState<any[]>([]);
   const [tasks,setTasks] = useState<any[]>([]);
+  const [vehicles,setVehicles] = useState<any[]>([]);
 
   const [newNote,setNewNote] = useState("");
   const [newTask,setNewTask] = useState("");
@@ -78,11 +79,23 @@ export default function CustomerPage({
           ascending:false,
         });
 
+    const vehiclesResult =
+      await supabase
+        .from("vehicles_inventory")
+        .select("*")
+        .eq(
+          "customer_name",
+          customerData.full_name
+        );
+
     setLoans(loansResult.data ?? []);
     setTestDrives(testDriveResult.data ?? []);
     setTradeIns(tradeInResult.data ?? []);
     setNotes(notesResult.data ?? []);
     setTasks(tasksResult.data ?? []);
+    setVehicles(
+      vehiclesResult.data ?? []
+    );
   }
 
   useEffect(() => {
@@ -297,6 +310,37 @@ export default function CustomerPage({
           </div>
         ))}
       </div>
+
+
+      <div className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Purchased Vehicles
+        </h2>
+
+        {vehicles.map((v:any)=>(
+          <div
+            key={v.id}
+            className="mb-3 rounded bg-zinc-800 p-3"
+          >
+            <div>
+              {v.stock_no}
+            </div>
+
+            <div>
+              {v.make} {v.model}
+            </div>
+
+            <div>
+              RM {v.sale_price || v.price}
+            </div>
+
+            <div>
+              {v.status}
+            </div>
+          </div>
+        ))}
+      </div>
+
 
     </main>
   );
