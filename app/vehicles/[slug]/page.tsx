@@ -3,6 +3,12 @@ import Image from "next/image";
 import { vehicles } from "../../../data/vehicles";
 import { notFound } from "next/navigation";
 
+export async function generateStaticParams() {
+  return vehicles.map((vehicle) => ({
+    slug: vehicle.slug,
+  }));
+}
+
 export default async function VehiclePage({
   params,
 }: {
@@ -21,7 +27,7 @@ export default async function VehiclePage({
   const whatsapp =
     "https://wa.me/60123456789?text=" +
     encodeURIComponent(
-      `Hi WAT Automotive, I am interested in ${vehicle.title}`
+      "Hi WAT Automotive, I am interested in " + vehicle.title
     );
 
   return (
@@ -34,6 +40,8 @@ export default async function VehiclePage({
             src={vehicle.image}
             alt={vehicle.title}
             fill
+            sizes="100vw"
+            priority
             className="object-cover"
           />
         </div>

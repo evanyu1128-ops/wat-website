@@ -4,13 +4,48 @@ import { useState } from "react";
 import Navbar from "../../components/Navbar";
 import VehicleCard from "../../components/VehicleCard";
 import { vehicles } from "../../data/vehicles";
+import { makes } from "../../data/makes";
+import { prices } from "../../data/prices";
 
 export default function VehiclesPage() {
   const [search, setSearch] = useState("");
+  const [make, setMake] = useState("All");
+  const [priceRange, setPriceRange] = useState("All");
 
-  const filteredVehicles = vehicles.filter((v) =>
-    v.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredVehicles = vehicles.filter((v) => {
+    const matchSearch =
+      v.title.toLowerCase().includes(search.toLowerCase());
+
+    const matchMake =
+      make === "All" ||
+      v.title.toLowerCase().includes(make.toLowerCase());
+
+    const price = Number(
+      v.price.replace("RM", "").replace(/,/g, "").trim()
+    );
+
+    let matchPrice = true;
+
+    if (priceRange === "Under 120000") {
+      matchPrice = price < 120000;
+    }
+
+    if (priceRange === "120000-180000") {
+      matchPrice =
+        price >= 120000 &&
+        price <= 180000;
+    }
+
+    if (priceRange === "Above 180000") {
+      matchPrice = price > 180000;
+    }
+
+    return (
+      matchSearch &&
+      matchMake &&
+      matchPrice
+    );
+  });
 
   return (
     <main className="min-h-screen bg-black text-white">
@@ -25,24 +60,60 @@ export default function VehiclesPage() {
           Browse our available vehicles.
         </p>
 
-        <input
-          type="text"
-          placeholder="Search vehicles..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="mb-10 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4 text-white"
-        />
+        <div className="mb-6 grid gap-4 md:grid-cols-3">
+          <input
+            type="text"
+            placeholder="Search vehicles..."
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
+          />
+
+          <select
+            value={make}
+            onChange={(e) =>
+              setMake(e.target.value)
+            }
+            className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
+          >
+            {makes.map((m) => (
+              <option key={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={priceRange}
+            onChange={(e) =>
+              setPriceRange(e.target.value)
+            }
+            className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-4"
+          >
+            {prices.map((p) => (
+              <option key={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="mb-6 text-zinc-400">
+          {filteredVehicles.length} vehicle(s) found
+        </div>
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {filteredVehicles.map((vehicle) => (
             <VehicleCard
               key={vehicle.slug}
+              slug={vehicle.slug}
               title={vehicle.title}
               price={vehicle.price}
               year={vehicle.year}
               mileage={vehicle.mileage}
               image={vehicle.image}
-              slug={vehicle.slug}
             />
           ))}
         </div>
