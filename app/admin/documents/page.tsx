@@ -78,8 +78,40 @@ export default function DocumentsPage() {
           </div>
 
           <div>
-            {row.is_public
-              ? row.file_url
+            Category:
+            {" "}
+            {row.category || "N/A"}
+          </div>
+
+          <div>
+            File:
+            {" "}
+            {row.file_name || "N/A"}
+          </div>
+
+          <div>
+            Uploaded By:
+            {" "}
+            {row.uploaded_by || "N/A"}
+          </div>
+
+          <div>
+            Document Status:
+            {" "}
+            {row.document_status || "ACTIVE"}
+          </div>
+
+          <div>
+            Public Visible:
+            {" "}
+            {row.public_visible
+              ? "YES"
+              : "NO"}
+          </div>
+
+          <div>
+            {row.public_visible
+              ? (row.file_url || "File Visible")
               : "Contact dealer for more information"
             }
           </div>
