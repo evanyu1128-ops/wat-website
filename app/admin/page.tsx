@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function AdminPage() {
   return (
     <main className="min-h-screen bg-black p-10 text-white">
@@ -7,25 +9,33 @@ export default function AdminPage() {
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
 
-        <div className="rounded-xl bg-zinc-900 p-6">
-          <div className="text-zinc-400">Leads</div>
-          <div className="mt-2 text-4xl font-bold">0</div>
-        </div>
+        <Link
+          href="/admin/leads"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          CRM Leads
+        </Link>
 
-        <div className="rounded-xl bg-zinc-900 p-6">
-          <div className="text-zinc-400">Loan Applications</div>
-          <div className="mt-2 text-4xl font-bold">0</div>
-        </div>
+        <Link
+          href="/admin/loan-applications"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Loan Applications
+        </Link>
 
-        <div className="rounded-xl bg-zinc-900 p-6">
-          <div className="text-zinc-400">Customers</div>
-          <div className="mt-2 text-4xl font-bold">0</div>
-        </div>
+        <Link
+          href="/admin/test-drives"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Test Drives
+        </Link>
 
-        <div className="rounded-xl bg-zinc-900 p-6">
-          <div className="text-zinc-400">Vehicles</div>
-          <div className="mt-2 text-4xl font-bold">0</div>
-        </div>
+        <Link
+          href="/admin/trade-ins"
+          className="rounded-xl bg-zinc-900 p-6"
+        >
+          Trade Ins
+        </Link>
 
       </div>
     </main>
