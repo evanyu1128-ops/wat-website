@@ -23,33 +23,43 @@ export default function InventoryPage() {
       price:""
     });
 
-  async function createVehicle() {
+  
+async function createVehicle() {
+  try {
+    const response = await fetch("/api/create-vehicle", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(newVehicle)
+    });
 
-    await fetch(
-      "/api/create-vehicle",
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json"
-        },
-        body:JSON.stringify(
-          newVehicle
-        )
-      }
-    );
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      alert("Create Vehicle Failed: " + (result.error || "Unknown error"));
+      return;
+    }
+
+    alert("Vehicle Created Successfully: " + result.vehicle.stock_no);
+
+    setNewVehicle({
+      stock_no: "",
+      make: "",
+      model: "",
+      year: "",
+      colour: "",
+      price: ""
+    });
 
     await loadData();
 
-    setNewVehicle({
-      stock_no:"",
-      make:"",
-      model:"",
-      year:"",
-      colour:"",
-      price:""
-    });
-
+  } catch (error) {
+    console.error("CREATE_VEHICLE_ERROR", error);
+    alert("Unable to create vehicle. Check the browser console.");
   }
+}
+
 
 
   const [rows,setRows] =

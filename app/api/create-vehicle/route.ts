@@ -1,39 +1,112 @@
 import { supabase } from "../../../lib/supabase";
 import { NextResponse } from "next/server";
 
-export async function POST(
-  request: Request
-) {
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
 
-  const body =
-    await request.json();
+    const stock_no = String(body.stock_no ?? "").trim().toUpperCase();
+    const make = String(body.make ?? "").trim();
+    const model = String(body.model ?? "").trim();
+    const year = String(body.year ?? "").trim();
+    const colour = String(body.colour ?? "").trim();
+    const price = Number(body.price);
 
-  const result =
-    await supabase
-      .from("vehicles_inventory")
-      .insert([
+    if (
+      !stock_no ||
+      !make ||
+      !model ||
+      !/^\d{4}$/.test(year) ||
+      !colour ||
+      !Number.isFinite(price) ||
+      price <= 0
+    ) {
+      return NextResponse.json(
         {
-          stock_no: body.stock_no,
-          make: body.make,
-          model: body.model,
-          year: body.year,
-          colour: body.colour,
-          price: body.price,
+          success: false,
+          error: "Enter valid stock number, make, model, year, colour and price."
+        },
+        { status: 400 }
+      );
+    }
 
-          status: "AVAILABLE",
+    const existing = await supabase
+      .from("vehicles_inventory")
+      .select("id")
+      .eq("stock_no", stock_no)
+      .limit(1);
 
-          public_status: "AVAILABLE",
+    if (existing.error) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: existing.error.message
+        },
+        { status: 500 }
+      );
+    }
 
-          show_vehicle: true,
-          show_price: true,
-          show_mileage: true,
-          show_finance: true,
+    if (existing.data?.length) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Stock number already exists."
+        },
+        { status: 409 }
+      );
+    }
 
-          featured_vehicle: false
-        }
-      ])
+    const { data, error } = await supabase
+      .from("vehicles_inventory")
+      .insert({
+        stock_no,
+        make,
+        model,
+        year,
+        colour,
+        price,
+        status: "AVAILABLE",
+        public_status: "AVAILABLE",
+        show_vehicle: false,
+        show_price: false,
+        show_mileage: true,
+        show_documents: false,
+        show_finance: true,
+        featured_vehicle: false
+      })
       .select()
       .single();
 
-  return NextResponse.json(result);
+    if (error) {
+      console.error("CREATE_VEHICLE_ERROR", error);
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: error.message,
+          code: error.code
+        },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        vehicle: data
+      },
+      { status: 201 }
+    );
+
+  } catch (error) {
+    console.error("CREATE_VEHICLE_ERROR", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Unable to process vehicle creation."
+      },
+      { status: 500 }
+    );
+  }
 }
