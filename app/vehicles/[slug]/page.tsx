@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Navbar from "../../../components/Navbar";
 import VehicleGallery from "../../../components/VehicleGallery";
 import { notFound } from "next/navigation";
@@ -21,7 +22,7 @@ async function getVehicle(
 
 }
 
-export default async function VehiclePage({
+async function VehicleDetails({
   params,
 }:{
   params: Promise<{slug:string}>
@@ -130,4 +131,23 @@ export default async function VehiclePage({
 
   );
 
+}
+
+
+export default function VehiclePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-black p-10 text-white">
+          Loading vehicle details...
+        </main>
+      }
+    >
+      <VehicleDetails params={params} />
+    </Suspense>
+  );
 }

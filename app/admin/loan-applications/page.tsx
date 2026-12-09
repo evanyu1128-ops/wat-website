@@ -67,17 +67,17 @@ export default function LoanApplicationsPage() {
   }
 
   return (
-    <main clclassName="min-h-screen bg-black p-10 text-white">
-      <h1 clclassName="mb-8 text-5xl font-bold">
+    <main className="min-h-screen bg-black p-10 text-white">
+      <h1 className="mb-8 text-5xl font-bold">
         Loan Applications
       </h1>
 
       {rows.map((row) => (
         <div
           key={row.id}
-          clclassName="mb-6 rounded-xl bg-zinc-900 p-6"
+          className="mb-6 rounded-xl bg-zinc-900 p-6"
         >
-          <div clclassName="mb-3 font-bold">
+          <div className="mb-3 font-bold">
             {row.customer_name}
           </div>
 
@@ -99,7 +99,7 @@ export default function LoanApplicationsPage() {
             {row.finance_type}
           </div>
 
-          <div clclassName="mt-4">
+          <div className="mt-4">
             <label>
               Status
             </label>
@@ -115,7 +115,7 @@ export default function LoanApplicationsPage() {
                   e.target.value
                 )
               }
-              clclassName="ml-2 rounded bg-zinc-800 p-2"
+              className="ml-2 rounded bg-zinc-800 p-2"
             >
               {STATUSES.map((s)=>(
                 <option
@@ -128,7 +128,7 @@ export default function LoanApplicationsPage() {
             </select>
           </div>
 
-          <div clclassName="mt-4">
+          <div className="mt-4">
             <input
               value={
                 row.approved_amount || ""
@@ -141,11 +141,11 @@ export default function LoanApplicationsPage() {
                 )
               }
               placeholder="Approved Amount"
-              clclassName="w-full rounded bg-zinc-800 p-3"
+              className="w-full rounded bg-zinc-800 p-3"
             />
           </div>
 
-          <div clclassName="mt-4">
+          <div className="mt-4">
             <input
               value={
                 row.bank_reference_no || ""
@@ -158,11 +158,11 @@ export default function LoanApplicationsPage() {
                 )
               }
               placeholder="Bank Reference"
-              clclassName="w-full rounded bg-zinc-800 p-3"
+              className="w-full rounded bg-zinc-800 p-3"
             />
           </div>
 
-          <div clclassName="mt-4">
+          <div className="mt-4">
             <textarea
               value={
                 row.notes || ""
@@ -175,7 +175,7 @@ export default function LoanApplicationsPage() {
                 )
               }
               placeholder="Notes"
-       clclassName="w-full rounded bg-zinc-800 p-3"
+       className="w-full rounded bg-zinc-800 p-3"
             />
           </div>
 
@@ -183,7 +183,7 @@ export default function LoanApplicationsPage() {
             onClick={() =>
               saveRow(row)
             }
-            clclassName="mt-4 rounded bg-green-600 px-4 py-2"
+            className="mt-4 rounded bg-green-600 px-4 py-2"
           >
             Save
           </button>
