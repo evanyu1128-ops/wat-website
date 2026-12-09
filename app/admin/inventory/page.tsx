@@ -26,10 +26,19 @@ export default function InventoryPage() {
   
 async function createVehicle() {
   try {
+    const { data: sessionData } = await supabase.auth.getSession();
+
+    if (!sessionData.session?.access_token) {
+      alert("Please sign in as owner first.");
+      window.location.href = "/admin/login";
+      return;
+    }
+
     const response = await fetch("/api/create-vehicle", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionData.session.access_token}`
       },
       body: JSON.stringify(newVehicle)
     });

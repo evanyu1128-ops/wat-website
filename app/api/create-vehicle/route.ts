@@ -1,8 +1,62 @@
-import { supabase } from "../../../lib/supabase";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
+    const authorization = request.headers.get("authorization");
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { success: false, error: "Login required." },
+        { status: 401 }
+      );
+    }
+
+    const token = authorization.slice(7);
+
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false
+        },
+        global: {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      }
+    );
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(token);
+
+    if (authError || !authData.user) {
+      return NextResponse.json(
+        { success: false, error: "Invalid session." },
+        { status: 401 }
+      );
+    }
+
+    const { data: owner, error: ownerError } = await supabase
+      .from("wat_admin_users")
+      .select("role,active")
+      .eq("user_id", authData.user.id)
+      .single();
+
+    if (
+      ownerError ||
+      !owner?.active ||
+      owner.role !== "OWNER"
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Owner access required." },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
 
     const stock_no = String(body.stock_no ?? "").trim().toUpperCase();
@@ -22,37 +76,8 @@ export async function POST(request: Request) {
       price <= 0
     ) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Enter valid stock number, make, model, year, colour and price."
-        },
+        { success: false, error: "Invalid vehicle details." },
         { status: 400 }
-      );
-    }
-
-    const existing = await supabase
-      .from("vehicles_inventory")
-      .select("id")
-      .eq("stock_no", stock_no)
-      .limit(1);
-
-    if (existing.error) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: existing.error.message
-        },
-        { status: 500 }
-      );
-    }
-
-    if (existing.data?.length) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Stock number already exists."
-        },
-        { status: 409 }
       );
     }
 
@@ -66,7 +91,7 @@ export async function POST(request: Request) {
         colour,
         price,
         status: "AVAILABLE",
-        public_status: "AVAILABLE",
+        public_status: "HIDDEN",
         show_vehicle: false,
         show_price: false,
         show_mileage: true,
@@ -78,34 +103,25 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      console.error("CREATE_VEHICLE_ERROR", error);
-
       return NextResponse.json(
         {
           success: false,
-          error: error.message,
-          code: error.code
+          error: error.code === "23505"
+            ? "Stock number already exists."
+            : error.message
         },
-        { status: 500 }
+        { status: error.code === "23505" ? 409 : 500 }
       );
     }
 
     return NextResponse.json(
-      {
-        success: true,
-        vehicle: data
-      },
+      { success: true, vehicle: data },
       { status: 201 }
     );
 
-  } catch (error) {
-    console.error("CREATE_VEHICLE_ERROR", error);
-
+  } catch {
     return NextResponse.json(
-      {
-        success: false,
-        error: "Unable to process vehicle creation."
-      },
+      { success: false, error: "Vehicle creation failed." },
       { status: 500 }
     );
   }
