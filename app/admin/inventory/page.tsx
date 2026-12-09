@@ -13,6 +13,45 @@ const STATUSES = [
 
 export default function InventoryPage() {
 
+  const [newVehicle,setNewVehicle] =
+    useState({
+      stock_no:"",
+      make:"",
+      model:"",
+      year:"",
+      colour:"",
+      price:""
+    });
+
+  async function createVehicle() {
+
+    await fetch(
+      "/api/create-vehicle",
+      {
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify(
+          newVehicle
+        )
+      }
+    );
+
+    await loadData();
+
+    setNewVehicle({
+      stock_no:"",
+      make:"",
+      model:"",
+      year:"",
+      colour:"",
+      price:""
+    });
+
+  }
+
+
   const [rows,setRows] =
     useState<any[]>([]);
 
@@ -72,7 +111,100 @@ export default function InventoryPage() {
   return (
     <main className="min-h-screen bg-black p-10 text-white">
 
-      <h1 className="mb-8 text-5xl font-bold">
+      
+      <div className="mb-8 rounded-xl border border-green-700 p-6">
+
+        <h2 className="mb-4 text-2xl font-bold">
+          Add Vehicle
+        </h2>
+
+        <div className="grid gap-3 md:grid-cols-3">
+
+          <input
+            placeholder="Stock No"
+            value={newVehicle.stock_no}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                stock_no:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            placeholder="Make"
+            value={newVehicle.make}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                make:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            placeholder="Model"
+            value={newVehicle.model}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                model:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            placeholder="Year"
+            value={newVehicle.year}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                year:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            placeholder="Colour"
+            value={newVehicle.colour}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                colour:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+          <input
+            placeholder="Price"
+            value={newVehicle.price}
+            onChange={(e)=>
+              setNewVehicle({
+                ...newVehicle,
+                price:e.target.value
+              })
+            }
+            className="rounded bg-zinc-800 p-3"
+          />
+
+        </div>
+
+        <button
+          onClick={createVehicle}
+          className="mt-4 rounded bg-green-600 px-6 py-3 font-bold"
+        >
+          Create Vehicle
+        </button>
+
+      </div>
+
+
+ <h1 className="mb-8 text-5xl font-bold">
         Vehicle Inventory
       </h1>
 
