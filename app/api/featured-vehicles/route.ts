@@ -5,7 +5,7 @@ import { sanitizePublicVehicle } from "../../../lib/sanitize-public-vehicle";
 
 export async function GET() {
   const { data, error } = await supabase
-    .from("vehicles_inventory")
+    .from("wat_public_vehicles")
     .select(PUBLIC_VEHICLE_FIELDS)
     .eq("featured_vehicle", true)
     .eq("show_vehicle", true)

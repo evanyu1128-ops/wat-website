@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   }
 
   const { data, error } = await supabase
-    .from("vehicles_inventory")
+    .from("wat_public_vehicles")
     .select(PUBLIC_VEHICLE_FIELDS)
     .eq("stock_no", stockNo)
     .eq("show_vehicle", true)

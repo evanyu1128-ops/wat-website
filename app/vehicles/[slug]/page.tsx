@@ -11,7 +11,7 @@ async function getVehicle(
 
   const result =
     await supabase
-      .from("vehicles_inventory")
+      .from("wat_public_vehicles")
       .select(PUBLIC_VEHICLE_FIELDS)
       .eq(
         "stock_no",
