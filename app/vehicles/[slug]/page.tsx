@@ -1,3 +1,4 @@
+import { PUBLIC_VEHICLE_FIELDS } from "../../../lib/public-vehicle-fields";
 import { Suspense } from "react";
 import Navbar from "../../../components/Navbar";
 import VehicleGallery from "../../../components/VehicleGallery";
@@ -11,11 +12,13 @@ async function getVehicle(
   const result =
     await supabase
       .from("vehicles_inventory")
-      .select("*")
+      .select(PUBLIC_VEHICLE_FIELDS)
       .eq(
         "stock_no",
         stockNo
       )
+      .eq("show_vehicle", true)
+      .neq("public_status", "HIDDEN")
       .single();
 
   return result.data;
@@ -77,9 +80,7 @@ async function VehicleDetails({
             Stock No: {vehicle.stock_no}
           </div>
 
-          <div className="rounded bg-zinc-900 p-4">
-            VIN: {vehicle.vin_no || "N/A"}
-          </div>
+
 
           <div className="rounded bg-zinc-900 p-4">
             Plate: {vehicle.plate_no || "N/A"}
