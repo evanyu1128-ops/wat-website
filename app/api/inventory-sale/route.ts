@@ -1,76 +1,203 @@
-import { supabase } from "../../../lib/supabase";
+import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 
+const FIELDS = [
+  "make", "model", "variant", "year", "colour", "price",
+  "vin_no", "chassis_no", "engine_no", "plate_no",
+  "registration_no", "transmission", "fuel_type", "engine_cc",
+  "supplier_name", "supplier_contact", "purchase_date",
+  "purchase_cost", "recon_cost", "expected_margin", "actual_margin",
+  "insurance_company", "insurance_policy_no",
+  "insurance_expiry", "insurance_premium",
+  "roadtax_no", "roadtax_expiry", "roadtax_cost",
+  "puspakom_type", "puspakom_result", "puspakom_expiry",
+  "inspection_date", "warranty_expiry",
+  "status", "customer_name", "sold_date", "sale_price",
+  "reserved_by", "reserved_date", "booking_reference",
+  "delivered_date", "delivery_notes",
+  "show_vehicle", "show_price", "show_mileage",
+  "show_documents", "show_finance", "featured_vehicle",
+  "public_status"
+] as const;
+
+const NUMERIC = new Set([
+  "price", "engine_cc", "purchase_cost", "recon_cost",
+  "expected_margin", "actual_margin", "insurance_premium",
+  "roadtax_cost", "sale_price"
+]);
+
+const DATES = new Set([
+  "purchase_date", "insurance_expiry", "roadtax_expiry",
+  "puspakom_expiry", "inspection_date", "warranty_expiry",
+  "sold_date", "reserved_date", "delivered_date"
+]);
+
+const BOOLEANS = new Set([
+  "show_vehicle", "show_price", "show_mileage",
+  "show_documents", "show_finance", "featured_vehicle"
+]);
+
 export async function POST(request: Request) {
-  const body = await request.json();
+  try {
+    const authorization = request.headers.get("authorization");
 
-  const { error } = await supabase
-    .from("vehicles_inventory")
-    .update({
-      status: body.status,
+    if (!authorization?.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { success: false, error: "Owner login required." },
+        { status: 401 }
+      );
+    }
 
-      customer_name: body.customer_name,
-      sold_date: body.sold_date,
-      sale_price: body.sale_price,
+    const token = authorization.slice(7);
 
-      reserved_by: body.reserved_by,
-      reserved_date: body.reserved_date,
-      booking_reference: body.booking_reference,
-
-      delivered_date: body.delivered_date,
-      delivery_notes: body.delivery_notes,
-      registration_no: body.registration_no,
-
-      show_vehicle: body.show_vehicle,
-      show_price: body.show_price,
-      show_mileage: body.show_mileage,
-      show_documents: body.show_documents,
-      show_finance: body.show_finance,
-      featured_vehicle: body.featured_vehicle,
-      public_status: body.public_status,
-
-      variant: body.variant,
-
-      supplier_name: body.supplier_name,
-      supplier_contact: body.supplier_contact,
-      purchase_date: body.purchase_date,
-
-      insurance_company: body.insurance_company,
-      insurance_policy_no: body.insurance_policy_no,
-      insurance_expiry: body.insurance_expiry,
-      insurance_premium: body.insurance_premium,
-
-      roadtax_no: body.roadtax_no,
-      roadtax_expiry: body.roadtax_expiry,
-      roadtax_cost: body.roadtax_cost,
-
-      puspakom_type: body.puspakom_type,
-      puspakom_result: body.puspakom_result,
-      puspakom_expiry: body.puspakom_expiry,
-
-      inspection_date: body.inspection_date,
-
-      warranty_expiry: body.warranty_expiry,
-
-      actual_margin: body.actual_margin
-    })
-    .eq("id", body.id);
-
-  if (!error) {
-    await supabase
-      .from("activities")
-      .insert([
-        {
-          activity_type:"OWNER_CONTROL",
-          description:
-            body.stock_no +
-            " visibility updated"
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false
         },
-      ]);
-  }
+        global: {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      }
+    );
 
-  return NextResponse.json({
-    success:!error,
-    error
-  });
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(token);
+
+    if (authError || !authData.user) {
+      return NextResponse.json(
+        { success: false, error: "Invalid owner session." },
+        { status: 401 }
+      );
+    }
+
+    const { data: owner, error: ownerError } = await supabase
+      .from("wat_admin_users")
+      .select("role,active")
+      .eq("user_id", authData.user.id)
+      .single();
+
+    if (
+      ownerError ||
+      owner?.role !== "OWNER" ||
+      !owner.active
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Owner access required." },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
+
+    if (
+      typeof body.id !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(body.id)
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid vehicle ID." },
+        { status: 400 }
+      );
+    }
+
+    const updates: Record<string, unknown> = {};
+
+    for (const field of FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(body, field)) {
+        continue;
+      }
+
+      const value = body[field];
+
+      if (BOOLEANS.has(field)) {
+        if (typeof value !== "boolean") {
+          return NextResponse.json(
+            { success: false, error: `Invalid ${field}.` },
+            { status: 400 }
+          );
+        }
+
+        updates[field] = value;
+      } else if (NUMERIC.has(field)) {
+        if (value === "" || value === null) {
+          updates[field] = null;
+        } else {
+          const number = Number(value);
+
+          if (!Number.isFinite(number) || number < 0) {
+            return NextResponse.json(
+              { success: false, error: `Invalid ${field}.` },
+              { status: 400 }
+            );
+          }
+
+          updates[field] = number;
+        }
+      } else if (DATES.has(field)) {
+        if (value === "" || value === null) {
+          updates[field] = null;
+        } else if (
+          typeof value === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          !Number.isNaN(Date.parse(value))
+        ) {
+          updates[field] = value;
+        } else {
+          return NextResponse.json(
+            { success: false, error: `Invalid ${field}.` },
+            { status: 400 }
+          );
+        }
+      } else {
+        updates[field] =
+          value === null || value === ""
+            ? null
+            : String(value).trim();
+      }
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json(
+        { success: false, error: "No changes supplied." },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from("vehicles_inventory")
+      .update(updates)
+      .eq("id", body.id)
+      .select("id,stock_no")
+      .single();
+
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: error.message },
+        { status: 500 }
+      );
+    }
+
+    if (!data) {
+      return NextResponse.json(
+        { success: false, error: "Vehicle not updated." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      vehicle: data
+    });
+
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "Unable to save vehicle." },
+      { status: 500 }
+    );
+  }
 }

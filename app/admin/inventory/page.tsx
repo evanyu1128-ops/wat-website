@@ -23,7 +23,7 @@ export default function InventoryPage() {
       price:""
     });
 
-  
+
 async function createVehicle() {
   try {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -111,26 +111,48 @@ async function createVehicle() {
     );
   }
 
-  async function saveRow(row:any) {
 
-    await fetch(
-      "/api/inventory-sale",
-      {
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-        },
-        body:JSON.stringify(row),
-      }
-    );
+async function saveRow(row:any) {
+  try {
+    const { data: sessionData } = await supabase.auth.getSession();
+
+    if (!sessionData.session?.access_token) {
+      alert("Please sign in as owner.");
+      window.location.href = "/admin/login";
+      return;
+    }
+
+    const response = await fetch("/api/inventory-sale", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${sessionData.session.access_token}`
+      },
+      body: JSON.stringify(row)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      alert("Save Failed: " + (result.error || "Unknown error"));
+      return;
+    }
+
+    alert("Vehicle Saved Successfully: " + result.vehicle.stock_no);
 
     await loadData();
+
+  } catch (error) {
+    console.error("VEHICLE_SAVE_ERROR", error);
+    alert("Unable to save vehicle.");
   }
+}
+
 
   return (
     <main className="min-h-screen bg-black p-10 text-white">
 
-      
+
       <div className="mb-8 rounded-xl border border-green-700 p-6">
 
         <h2 className="mb-4 text-2xl font-bold">
@@ -246,49 +268,143 @@ async function createVehicle() {
           </div>
 
 
-          <div className="mt-4 rounded bg-zinc-800 p-3">
-            VIN: {row.vin_no || "N/A"}
-          </div>
+          <div className="mt-6 rounded-xl border border-zinc-700 p-4">
+<h2 className="mb-4 text-xl font-bold">Vehicle Identity & Financial Details</h2>
+<div className="grid gap-4 md:grid-cols-2">
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Chassis: {row.chassis_no || "N/A"}
-          </div>
+<label className="block text-sm">
+  VIN Number
+  <input
+    type="text"
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Engine: {row.engine_no || "N/A"}
-          </div>
+    value={row.vin_no ?? ""}
+    onChange={(e) => updateRow(row.id, "vin_no", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Plate: {row.plate_no || "N/A"}
-          </div>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Transmission: {row.transmission || "N/A"}
-          </div>
+<label className="block text-sm">
+  Chassis Number
+  <input
+    type="text"
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Fuel Type: {row.fuel_type || "N/A"}
-          </div>
+    value={row.chassis_no ?? ""}
+    onChange={(e) => updateRow(row.id, "chassis_no", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Engine CC: {row.engine_cc || "N/A"}
-          </div>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Supplier: {row.supplier_name || "N/A"}
-          </div>
+<label className="block text-sm">
+  Engine Number
+  <input
+    type="text"
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Purchase Cost: RM {row.purchase_cost || 0}
-          </div>
+    value={row.engine_no ?? ""}
+    onChange={(e) => updateRow(row.id, "engine_no", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Recon Cost: RM {row.recon_cost || 0}
-          </div>
 
-          <div className="mt-2 rounded bg-zinc-800 p-3">
-            Expected Margin: RM {row.expected_margin || 0}
-          </div>
+<label className="block text-sm">
+  Plate Number
+  <input
+    type="text"
+
+    value={row.plate_no ?? ""}
+    onChange={(e) => updateRow(row.id, "plate_no", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Transmission
+  <input
+    type="text"
+
+    value={row.transmission ?? ""}
+    onChange={(e) => updateRow(row.id, "transmission", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Fuel Type
+  <input
+    type="text"
+
+    value={row.fuel_type ?? ""}
+    onChange={(e) => updateRow(row.id, "fuel_type", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Engine CC
+  <input
+    type="number"
+    step="any"
+    value={row.engine_cc ?? ""}
+    onChange={(e) => updateRow(row.id, "engine_cc", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Supplier Name
+  <input
+    type="text"
+
+    value={row.supplier_name ?? ""}
+    onChange={(e) => updateRow(row.id, "supplier_name", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Purchase Cost (RM)
+  <input
+    type="number"
+    step="any"
+    value={row.purchase_cost ?? ""}
+    onChange={(e) => updateRow(row.id, "purchase_cost", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Recon Cost (RM)
+  <input
+    type="number"
+    step="any"
+    value={row.recon_cost ?? ""}
+    onChange={(e) => updateRow(row.id, "recon_cost", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Expected Margin (RM)
+  <input
+    type="number"
+    step="any"
+    value={row.expected_margin ?? ""}
+    onChange={(e) => updateRow(row.id, "expected_margin", e.target.value)}
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+</div>
+</div>
 
 
 
@@ -532,7 +648,7 @@ async function createVehicle() {
 
 
 
-          
+
 
 
           <select
