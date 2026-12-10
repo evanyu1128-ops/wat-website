@@ -1,38 +1,33 @@
-import { PUBLIC_VEHICLE_FIELDS } from "../../../lib/public-vehicle-fields";
 import { supabase } from "../../../lib/supabase";
 import { NextResponse } from "next/server";
+import { PUBLIC_VEHICLE_FIELDS } from "../../../lib/public-vehicle-fields";
+import { sanitizePublicVehicle } from "../../../lib/sanitize-public-vehicle";
 
 export async function GET() {
+  const { data, error } = await supabase
+    .from("vehicles_inventory")
+    .select(PUBLIC_VEHICLE_FIELDS)
+    .eq("show_vehicle", true)
+    .neq("public_status", "HIDDEN");
 
-  const result =
-    await supabase
-      .from("vehicles_inventory")
-      .select(PUBLIC_VEHICLE_FIELDS)
-      .eq("show_vehicle", true)
-      .neq("public_status", "HIDDEN");
+  if (error) {
+    console.error("PUBLIC_VEHICLES_ERROR", error);
 
-  const vehicles =
-    (result.data || [])
-      .filter(
-        x => x.public_status !== "HIDDEN"
-      )
-      .sort((a,b) => {
+    return NextResponse.json(
+      { error: "Unable to load vehicles." },
+      { status: 500 }
+    );
+  }
 
-        if (
-          a.featured_vehicle &&
-          !b.featured_vehicle
-        ) return -1;
+  const vehicles = (data ?? [])
+    .sort((a, b) =>
+      Number(b.featured_vehicle) - Number(a.featured_vehicle)
+    )
+    .map(sanitizePublicVehicle);
 
-        if (
-          !a.featured_vehicle &&
-          b.featured_vehicle
-        ) return 1;
-
-        return 0;
-
-      });
-
-  return NextResponse.json(
-    vehicles
-  );
+  return NextResponse.json(vehicles, {
+    headers: {
+      "Cache-Control": "no-store"
+    }
+  });
 }
