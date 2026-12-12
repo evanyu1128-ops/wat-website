@@ -39,7 +39,7 @@ export default function TestDriveApplicationPage() {
   ) {
     setForm(current => ({
       ...current,
-      value
+      [field]: value
     }));
   }
 
