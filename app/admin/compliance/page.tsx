@@ -12,6 +12,7 @@ type Alert = {
   expiry_date: string;
   days_remaining: number;
   alert_status: "EXPIRED" | "EXPIRING";
+  reminder_window?: number;
 };
 
 type ComplianceData = {
@@ -106,7 +107,9 @@ export default function CompliancePage() {
       </h1>
 
       <p className="mb-8 text-zinc-400">
-        Expired documents and renewals due within 30 days.
+        Expired documents and upcoming renewals.
+        Road tax reminders cover 30, 60 and 90 days.
+        Other compliance alerts cover 30 days.
       </p>
 
       {loading && <p>Loading compliance alerts...</p>}
@@ -176,6 +179,14 @@ export default function CompliancePage() {
                       {" | "}
                       {alert.days_remaining} day(s)
                     </div>
+
+                    {section.key === "roadtax" && (
+                      <div className="mt-1 text-sm text-blue-300">
+                        {alert.alert_status === "EXPIRED"
+                          ? "Renewal overdue"
+                          : `${alert.reminder_window ?? 90}-day reminder`}
+                      </div>
+                    )}
                   </div>
                 ))}
               </section>

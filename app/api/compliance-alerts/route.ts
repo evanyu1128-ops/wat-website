@@ -29,6 +29,7 @@ type Alert = {
   alert_status: "EXPIRED" | "EXPIRING";
   source?: string;
   provider?: string | null;
+  reminder_window?: number;
 };
 
 function daysRemaining(value: string | null): number | null {
@@ -55,11 +56,12 @@ function createAlert(
   vehicle: Vehicle,
   expiry: string | null,
   source?: string,
-  provider?: string | null
+  provider?: string | null,
+  alertWindow = 30
 ): Alert | null {
   const days = daysRemaining(expiry);
 
-  if (days === null || days > 30 || !expiry) {
+  if (days === null || days > alertWindow || !expiry) {
     return null;
   }
 
@@ -72,7 +74,8 @@ function createAlert(
     days_remaining: days,
     alert_status: days < 0 ? "EXPIRED" : "EXPIRING",
     source,
-    provider
+    provider,
+    reminder_window: days <= 30 ? 30 : days <= 60 ? 60 : 90
   };
 }
 
@@ -229,7 +232,9 @@ export async function GET(request: Request) {
       const roadtaxAlert = createAlert(
         vehicle,
         roadtaxExpiry,
-        dedicatedRoadtax ? "ROADTAX_MODULE" : "LEGACY_INVENTORY"
+        dedicatedRoadtax ? "ROADTAX_MODULE" : "LEGACY_INVENTORY",
+        undefined,
+        90
       );
 
       if (roadtaxAlert) {
