@@ -1,7 +1,10 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
     const authorization = request.headers.get("authorization");
 
