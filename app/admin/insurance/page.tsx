@@ -47,6 +47,7 @@ export default function InsurancePage() {
   const [windscreenCover, setWindscreenCover] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [loadingVehicle, setLoadingVehicle] = useState(false);
 
 
   async function loadVehicles() {
@@ -77,11 +78,13 @@ export default function InsurancePage() {
 
   async function load() {
     setMessage("");
+    setLoadingVehicle(true);
 
     const accessToken = await token();
 
     if (!accessToken) {
       setMessage("Please sign in as OWNER.");
+      setLoadingVehicle(false);
       return;
     }
 
@@ -115,12 +118,18 @@ export default function InsurancePage() {
       setForm(values);
       setFloodCover(record?.flood_cover === true);
       setWindscreenCover(record?.windscreen_cover === true);
-      setMessage(record ? "Insurance record loaded." : "New insurance record.");
+      setMessage(
+        record
+          ? `Insurance record loaded for ${stockNo}.`
+          : `No insurance record exists for ${stockNo}. Enter details and click Save Insurance to create one.`
+      );
 
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Unable to load."
       );
+    } finally {
+      setLoadingVehicle(false);
     }
   }
 
@@ -187,7 +196,13 @@ export default function InsurancePage() {
         <select
           aria-label="Select Vehicle"
           value={stockNo}
-          onChange={e => setStockNo(e.target.value)}
+          onChange={e => {
+            setStockNo(e.target.value);
+            setForm({});
+            setFloodCover(false);
+            setWindscreenCover(false);
+            setMessage("Select Load Vehicle to retrieve insurance details.");
+          }}
           className="rounded bg-zinc-800 p-3"
         >
           <option value="">Select Vehicle</option>
@@ -205,9 +220,10 @@ export default function InsurancePage() {
         <button
           type="button"
           onClick={load}
-          className="rounded bg-blue-600 px-5 py-3"
+          disabled={loadingVehicle || !stockNo}
+          className="rounded bg-blue-600 px-5 py-3 disabled:opacity-50"
         >
-          Load Vehicle
+          {loadingVehicle ? "Loading..." : "Load Vehicle"}
         </button>
       </div>
 
