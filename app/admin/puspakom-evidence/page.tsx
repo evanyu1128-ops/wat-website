@@ -40,6 +40,19 @@ export default function PuspakomEvidencePage() {
   const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(false);
   const [linking, setLinking] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+
+  const [integrityResult, setIntegrityResult] = useState<{
+    inspection_id: string;
+    integrity_status: string;
+    malware_scan_status: string;
+    review_status: string;
+    expected_sha256: string;
+    calculated_sha256: string;
+    file_size_bytes: number;
+    integrity_checked_at: string;
+  } | null>(null);
+
 
   async function token() {
     const { data } = await supabase.auth.getSession();
@@ -114,6 +127,7 @@ export default function PuspakomEvidencePage() {
 
     setLoading(true);
     setMessage("");
+    setIntegrityResult(null);
     setInspections([]);
     setFiles([]);
     setInspectionId("");
@@ -182,6 +196,80 @@ export default function PuspakomEvidencePage() {
       );
     } finally {
       setLoading(false);
+    }
+  }
+
+
+  async function verifyIntegrity() {
+    if (!authorized || !inspectionId || verifying) {
+      setMessage("Select a linked inspection first.");
+      return;
+    }
+
+    const inspection = inspections.find(
+      item => item.id === inspectionId
+    );
+
+    if (!inspection?.document_storage_path) {
+      setMessage("This inspection has no linked evidence.");
+      return;
+    }
+
+    setVerifying(true);
+    setIntegrityResult(null);
+    setMessage("Verifying PDF integrity...");
+
+    try {
+      await requireOwner();
+
+      const accessToken = await token();
+
+      if (!accessToken) {
+        throw new Error("Owner session missing.");
+      }
+
+      const response = await fetch("/api/evidence-integrity", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`
+        },
+        cache: "no-store",
+        body: JSON.stringify({
+          inspection_id: inspectionId
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Integrity verification failed."
+        );
+      }
+
+      if (
+        !result.evidence_security ||
+        result.evidence_security.inspection_id !== inspectionId
+      ) {
+        throw new Error("Unexpected integrity verification response.");
+      }
+
+      setIntegrityResult(result.evidence_security);
+
+      setMessage(
+        result.message ||
+        "Integrity verification completed."
+      );
+
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Integrity verification failed."
+      );
+    } finally {
+      setVerifying(false);
     }
   }
 
@@ -271,6 +359,8 @@ export default function PuspakomEvidencePage() {
         )
       );
 
+      setIntegrityResult(null);
+
       setMessage(
         "Evidence linked successfully. Document verification remains pending."
       );
@@ -310,6 +400,7 @@ export default function PuspakomEvidencePage() {
             disabled={!authorized}
             onChange={e => {
               setStockNo(e.target.value);
+              setIntegrityResult(null);
               setInspections([]);
               setFiles([]);
               setInspectionId("");
@@ -347,7 +438,10 @@ export default function PuspakomEvidencePage() {
 
           <select
             value={inspectionId}
-            onChange={e => setInspectionId(e.target.value)}
+            onChange={e => {
+              setInspectionId(e.target.value);
+              setIntegrityResult(null);
+            }}
             className="mt-2 w-full rounded bg-zinc-800 p-3"
           >
             <option value="">Select Inspection</option>
@@ -430,6 +524,86 @@ export default function PuspakomEvidencePage() {
       >
         {linking ? "Linking..." : "Confirm Evidence Association"}
       </button>
+
+
+      <section className="mt-8 rounded-xl border border-zinc-700 bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Evidence Security
+        </h2>
+
+        <p className="mb-4 text-sm text-zinc-400">
+          SHA-256 checks file integrity only.
+          Malware scanning and document approval are separate.
+        </p>
+
+        <button
+          type="button"
+          onClick={verifyIntegrity}
+          disabled={
+            !authorized ||
+            !selectedInspection?.document_storage_path ||
+            verifying ||
+            linking
+          }
+          className="rounded bg-blue-600 px-6 py-3 font-bold disabled:opacity-50"
+        >
+          {verifying
+            ? "Verifying..."
+            : "Verify SHA-256 Integrity"}
+        </button>
+
+        {integrityResult &&
+          integrityResult.inspection_id === inspectionId && (
+          <div className="mt-6 space-y-3 rounded-lg bg-zinc-800 p-5">
+            <p>
+              Integrity:
+              {" "}
+              <strong>{integrityResult.integrity_status}</strong>
+            </p>
+
+            <p>
+              Malware Scan:
+              {" "}
+              <strong>{integrityResult.malware_scan_status}</strong>
+            </p>
+
+            <p>
+              Review:
+              {" "}
+              <strong>{integrityResult.review_status}</strong>
+            </p>
+
+            <p>
+              File Size:
+              {" "}
+              {integrityResult.file_size_bytes} bytes
+            </p>
+
+            <p className="break-all text-sm">
+              Expected SHA-256:
+              {" "}
+              {integrityResult.expected_sha256}
+            </p>
+
+            <p className="break-all text-sm">
+              Calculated SHA-256:
+              {" "}
+              {integrityResult.calculated_sha256}
+            </p>
+
+            <p className="text-sm text-zinc-400">
+              Checked:
+              {" "}
+              {integrityResult.integrity_checked_at}
+            </p>
+
+            <p className="font-bold text-yellow-300">
+              Approval remains blocked until malware scanning
+              and an authorized evidence review are completed.
+            </p>
+          </div>
+        )}
+      </section>
 
       <p role="status" className="mt-6 text-yellow-300">
         {message}
