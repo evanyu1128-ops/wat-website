@@ -610,6 +610,175 @@ async function saveRow(row:any) {
 
 
           <section className="mt-6 rounded-xl border border-blue-700 p-5">
+<h2 className="mb-5 text-xl font-bold">Engine Specifications & JPJ Registration</h2>
+<div className="grid gap-4 md:grid-cols-2">
+
+<label className="block text-sm">
+  Engine Model
+  <input
+    type="text"
+    value={row.engine_model ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "engine_model", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Engine Type
+  <select
+    value={row.engine_type ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "engine_type", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+    {["PETROL","DIESEL","HYBRID","ELECTRIC","OTHER"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Aspiration
+  <select
+    value={row.aspiration ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "aspiration", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+    {["NATURALLY_ASPIRATED","TURBOCHARGED","SUPERCHARGED","TWIN_TURBO","NOT_APPLICABLE","UNKNOWN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Registration State
+  <select
+    value={row.registration_state ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "registration_state", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+    {["JOHOR","SELANGOR","KUALA_LUMPUR","PUTRAJAYA","NEGERI_SEMBILAN","MELAKA","PERAK","PENANG","KEDAH","PERLIS","KELANTAN","TERENGGANU","PAHANG","SABAH","SARAWAK","LABUAN","UNKNOWN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Registration Type
+  <select
+    value={row.registration_type ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "registration_type", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+    {["PRIVATE","COMPANY","RENTAL","GOVERNMENT","DEMO","TRADE_PLATE","UNREGISTERED","OTHER"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Horsepower
+  <input
+    type="number"
+    min="0"
+    max="3000"
+    step="1"
+    value={row.horsepower ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "horsepower", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Torque Nm
+  <input
+    type="number"
+    min="0"
+    max="10000"
+    step="1"
+    value={row.torque_nm ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "torque_nm", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Number Of Gears
+  <input
+    type="number"
+    min="0"
+    max="30"
+    step="1"
+    value={row.number_of_gears ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "number_of_gears", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  First Registration Date
+  <input
+    type="date"
+    value={row.first_registration_date ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "first_registration_date", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Ownership Transfer Date
+  <input
+    type="date"
+    value={row.ownership_transfer_date ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "ownership_transfer_date", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+</div>
+</section>
+
+<section className="mt-6 rounded-xl border border-blue-700 p-5">
 <h2 className="mb-5 text-xl font-bold">
 Vehicle Specifications & Condition
 </h2>

@@ -12,7 +12,8 @@ const FIELDS = [
   "roadtax_no", "roadtax_expiry", "roadtax_cost",
   "puspakom_type", "puspakom_result", "puspakom_expiry",
   "inspection_date", "warranty_expiry",
-  "body_type", "drive_type", "source_channel", "accident_history", "flood_history", "service_history_status", "spare_key_status", "warranty_status", "trade_in_status", "seat_capacity", "mileage_km", "ownership_count",
+  "engine_model", "engine_type", "aspiration", "registration_state", "registration_type", "horsepower", "torque_nm", "number_of_gears", "first_registration_date", "ownership_transfer_date",
+  "body_type", "drive_type", "source_channel", "accident_history", "flood_history", "service_history_status", "spare_key_status", "warranty_status", "trade_in_status", "seat_capacity", "mileage_km", "ownership_count", "horsepower", "torque_nm", "number_of_gears",
   "status", "customer_name", "sold_date", "sale_price",
   "reserved_by", "reserved_date", "booking_reference",
   "delivered_date", "delivery_notes",
@@ -30,7 +31,7 @@ const NUMERIC = new Set([
 const DATES = new Set([
   "purchase_date", "insurance_expiry", "roadtax_expiry",
   "puspakom_expiry", "inspection_date", "warranty_expiry",
-  "sold_date", "reserved_date", "delivered_date"
+  "sold_date", "reserved_date", "delivered_date", "first_registration_date", "ownership_transfer_date"
 ]);
 
 const BOOLEANS = new Set([
@@ -386,6 +387,114 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { success: false, error: "Invalid ownership_count." },
+        { status: 400 }
+      );
+    }
+
+    // Vehicle Master Phase 3 validation.
+
+    if (
+      updates.engine_type !== undefined &&
+      updates.engine_type !== null &&
+      !new Set(["PETROL", "DIESEL", "HYBRID", "ELECTRIC", "OTHER"]).has(
+        String(updates.engine_type).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid engine_type." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.aspiration !== undefined &&
+      updates.aspiration !== null &&
+      !new Set(["NATURALLY_ASPIRATED", "TURBOCHARGED", "SUPERCHARGED", "TWIN_TURBO", "NOT_APPLICABLE", "UNKNOWN"]).has(
+        String(updates.aspiration).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid aspiration." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.registration_state !== undefined &&
+      updates.registration_state !== null &&
+      !new Set(["JOHOR", "SELANGOR", "KUALA_LUMPUR", "PUTRAJAYA", "NEGERI_SEMBILAN", "MELAKA", "PERAK", "PENANG", "KEDAH", "PERLIS", "KELANTAN", "TERENGGANU", "PAHANG", "SABAH", "SARAWAK", "LABUAN", "UNKNOWN"]).has(
+        String(updates.registration_state).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid registration_state." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.registration_type !== undefined &&
+      updates.registration_type !== null &&
+      !new Set(["PRIVATE", "COMPANY", "RENTAL", "GOVERNMENT", "DEMO", "TRADE_PLATE", "UNREGISTERED", "OTHER"]).has(
+        String(updates.registration_type).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid registration_type." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.horsepower !== undefined &&
+      updates.horsepower !== null &&
+      (
+        typeof updates.horsepower !== "number" ||
+        !Number.isInteger(updates.horsepower) ||
+        updates.horsepower < 0 ||
+        updates.horsepower > 3000
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid horsepower." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.torque_nm !== undefined &&
+      updates.torque_nm !== null &&
+      (
+        typeof updates.torque_nm !== "number" ||
+        !Number.isInteger(updates.torque_nm) ||
+        updates.torque_nm < 0 ||
+        updates.torque_nm > 10000
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid torque_nm." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.number_of_gears !== undefined &&
+      updates.number_of_gears !== null &&
+      (
+        typeof updates.number_of_gears !== "number" ||
+        !Number.isInteger(updates.number_of_gears) ||
+        updates.number_of_gears < 0 ||
+        updates.number_of_gears > 30
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid number_of_gears." },
         { status: 400 }
       );
     }
