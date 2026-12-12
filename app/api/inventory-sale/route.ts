@@ -23,9 +23,7 @@ const FIELDS = [
 ] as const;
 
 const NUMERIC = new Set([
-  "price", "engine_cc", "purchase_cost", "recon_cost",
-  "expected_margin", "actual_margin", "insurance_premium",
-  "roadtax_cost", "sale_price", "seat_capacity", "mileage_km", "ownership_count"
+  "actual_margin", "engine_cc", "expected_margin", "horsepower", "insurance_premium", "mileage_km", "number_of_gears", "ownership_count", "price", "purchase_cost", "recon_cost", "roadtax_cost", "sale_price", "seat_capacity", "torque_nm"
 ]);
 
 const DATES = new Set([
