@@ -360,40 +360,93 @@ async function saveRow(row:any) {
 </label>
 
 
+
 <label className="block text-sm">
   Transmission
-  <input
-    type="text"
-
+  <select
     value={row.transmission ?? ""}
-    onChange={(e) => updateRow(row.id, "transmission", e.target.value)}
+    onChange={(e) =>
+      updateRow(row.id, "transmission", e.target.value)
+    }
     className="mt-2 w-full rounded bg-zinc-800 p-3"
-  />
+  >
+    <option value="">Select Transmission</option>
+    {row.transmission &&
+      !["AUTO","MANUAL","CVT","DCT","TIPTRONIC",
+        "STEPTRONIC","EV_SINGLE_SPEED"].includes(
+          String(row.transmission).toUpperCase()
+        ) && (
+          <option value={row.transmission}>
+            Existing: {row.transmission}
+          </option>
+        )}
+    {[
+      "AUTO",
+      "MANUAL",
+      "CVT",
+      "DCT",
+      "TIPTRONIC",
+      "STEPTRONIC",
+      "EV_SINGLE_SPEED"
+    ].map((v) => (
+      <option key={v} value={v}>{v}</option>
+    ))}
+  </select>
 </label>
+
+
 
 
 <label className="block text-sm">
   Fuel Type
-  <input
-    type="text"
-
+  <select
     value={row.fuel_type ?? ""}
-    onChange={(e) => updateRow(row.id, "fuel_type", e.target.value)}
+    onChange={(e) =>
+      updateRow(row.id, "fuel_type", e.target.value)
+    }
     className="mt-2 w-full rounded bg-zinc-800 p-3"
-  />
+  >
+    <option value="">Select Fuel Type</option>
+    {row.fuel_type &&
+      !["PETROL","DIESEL","HYBRID","PHEV",
+        "ELECTRIC","OTHER"].includes(
+          String(row.fuel_type).toUpperCase()
+        ) && (
+          <option value={row.fuel_type}>
+            Invalid existing value: {row.fuel_type}
+          </option>
+        )}
+    {[
+      "PETROL",
+      "DIESEL",
+      "HYBRID",
+      "PHEV",
+      "ELECTRIC",
+      "OTHER"
+    ].map((v) => (
+      <option key={v} value={v}>{v}</option>
+    ))}
+  </select>
 </label>
+
+
 
 
 <label className="block text-sm">
-  Engine CC
+  Engine Capacity (CC)
   <input
     type="number"
-    step="any"
+    min="0"
+    max="20000"
+    step="1"
     value={row.engine_cc ?? ""}
-    onChange={(e) => updateRow(row.id, "engine_cc", e.target.value)}
+    onChange={(e) =>
+      updateRow(row.id, "engine_cc", e.target.value)
+    }
     className="mt-2 w-full rounded bg-zinc-800 p-3"
   />
 </label>
+
 
 
 <label className="block text-sm">

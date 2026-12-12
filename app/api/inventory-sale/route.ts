@@ -161,6 +161,54 @@ export async function POST(request: Request) {
       }
     }
 
+
+    const allowedTransmissions = new Set([
+      "AUTO", "MANUAL", "CVT", "DCT",
+      "TIPTRONIC", "STEPTRONIC", "EV_SINGLE_SPEED"
+    ]);
+
+    const allowedFuelTypes = new Set([
+      "PETROL", "DIESEL", "HYBRID",
+      "PHEV", "ELECTRIC", "OTHER"
+    ]);
+
+    if (typeof updates.transmission === "string") {
+      updates.transmission = updates.transmission.toUpperCase();
+
+      if (!allowedTransmissions.has(updates.transmission as string)) {
+        return NextResponse.json(
+          { success: false, error: "Invalid transmission." },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (typeof updates.fuel_type === "string") {
+      updates.fuel_type = updates.fuel_type.toUpperCase();
+
+      if (!allowedFuelTypes.has(updates.fuel_type as string)) {
+        return NextResponse.json(
+          { success: false, error: "Invalid fuel type." },
+          { status: 400 }
+        );
+      }
+    }
+
+    if (
+      updates.engine_cc !== undefined &&
+      updates.engine_cc !== null &&
+      (
+        typeof updates.engine_cc !== "number" ||
+        !Number.isInteger(updates.engine_cc) ||
+        updates.engine_cc > 20000
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid engine capacity." },
+        { status: 400 }
+      );
+    }
+
     if (Object.keys(updates).length === 0) {
       return NextResponse.json(
         { success: false, error: "No changes supplied." },
