@@ -278,7 +278,7 @@ setVehicles(
 
         {notes.map((note)=>(
           <div
-            key={note.id}
+            key={note.id ?? JSON.stringify(note)}
             className="mb-2 rounded bg-zinc-800 p-3"
           >
             {note.note}
@@ -313,7 +313,7 @@ setVehicles(
 
         {tasks.map((task)=>(
           <div
-            key={task.id}
+            key={task.id ?? JSON.stringify(task)}
             className="mb-2 rounded bg-zinc-800 p-3"
           >
             {task.task}
@@ -329,7 +329,7 @@ setVehicles(
         </h2>
 
         {loans.map((l)=>(
-          <div key={l.id}>
+          <div key={l.id ?? JSON.stringify(l)}>
             {l.vehicle}
             {" - "}
             {l.finance_type}
@@ -345,7 +345,7 @@ setVehicles(
         </h2>
 
         {testDrives.map((t)=>(
-          <div key={t.id}>
+          <div key={t.id ?? JSON.stringify(t)}>
             {t.vehicle}
             {" - "}
             {t.preferred_date}
@@ -359,7 +359,7 @@ setVehicles(
         </h2>
 
         {tradeIns.map((t)=>(
-          <div key={t.id}>
+          <div key={t.id ?? JSON.stringify(t)}>
             {t.make}
             {" "}
             {t.model}
@@ -379,7 +379,7 @@ setVehicles(
 
         {activities.map((a:any)=>(
           <div
-            key={a.id}
+            key={a.id ?? JSON.stringify(a)}
             className="mb-3 rounded bg-zinc-800 p-3"
           >
             <div>
@@ -405,7 +405,7 @@ setVehicles(
 
         {reservedVehicles.map((v:any)=>(
           <div
-            key={v.id}
+            key={v.id ?? JSON.stringify(v)}
             className="mb-3 rounded bg-zinc-800 p-3"
           >
             <div>
@@ -443,7 +443,7 @@ setVehicles(
 
         {vehicles.map((v:any)=>(
           <div
-            key={v.id}
+            key={v.id ?? JSON.stringify(v)}
             className="mb-3 rounded bg-zinc-800 p-3"
           >
             <div>
