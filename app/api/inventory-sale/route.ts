@@ -12,6 +12,7 @@ const FIELDS = [
   "roadtax_no", "roadtax_expiry", "roadtax_cost",
   "puspakom_type", "puspakom_result", "puspakom_expiry",
   "inspection_date", "warranty_expiry",
+  "body_type", "drive_type", "source_channel", "accident_history", "flood_history", "service_history_status", "spare_key_status", "warranty_status", "trade_in_status", "seat_capacity", "mileage_km", "ownership_count",
   "status", "customer_name", "sold_date", "sale_price",
   "reserved_by", "reserved_date", "booking_reference",
   "delivered_date", "delivery_notes",
@@ -23,7 +24,7 @@ const FIELDS = [
 const NUMERIC = new Set([
   "price", "engine_cc", "purchase_cost", "recon_cost",
   "expected_margin", "actual_margin", "insurance_premium",
-  "roadtax_cost", "sale_price"
+  "roadtax_cost", "sale_price", "seat_capacity", "mileage_km", "ownership_count"
 ]);
 
 const DATES = new Set([
@@ -205,6 +206,186 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         { success: false, error: "Invalid engine capacity." },
+        { status: 400 }
+      );
+    }
+
+
+    // Vehicle Master Phase 2 validation.
+
+
+    if (
+      updates.body_type !== undefined &&
+      updates.body_type !== null &&
+      !new Set(["SEDAN", "SUV", "MPV", "HATCHBACK", "COUPE", "CONVERTIBLE", "PICKUP", "WAGON", "VAN", "COMMERCIAL", "OTHER"]).has(
+        String(updates.body_type).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid body_type." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.drive_type !== undefined &&
+      updates.drive_type !== null &&
+      !new Set(["FWD", "RWD", "AWD", "4WD", "OTHER"]).has(
+        String(updates.drive_type).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid drive_type." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.source_channel !== undefined &&
+      updates.source_channel !== null &&
+      !new Set(["CARSOME", "TRADE_IN", "WALK_IN", "AUCTION", "DIRECT_OWNER", "MUDAH", "FACEBOOK", "DEALER", "FLEET", "OTHER"]).has(
+        String(updates.source_channel).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid source_channel." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.accident_history !== undefined &&
+      updates.accident_history !== null &&
+      !new Set(["YES", "NO", "NA", "UNKNOWN", "MINOR_REPAIR", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.accident_history).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid accident_history." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.flood_history !== undefined &&
+      updates.flood_history !== null &&
+      !new Set(["YES", "NO", "NA", "UNKNOWN", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.flood_history).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid flood_history." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.service_history_status !== undefined &&
+      updates.service_history_status !== null &&
+      !new Set(["YES", "NO", "NA", "PARTIAL", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.service_history_status).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid service_history_status." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.spare_key_status !== undefined &&
+      updates.spare_key_status !== null &&
+      !new Set(["YES", "NO", "NA", "UNKNOWN", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.spare_key_status).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid spare_key_status." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.warranty_status !== undefined &&
+      updates.warranty_status !== null &&
+      !new Set(["YES", "NO", "NA", "EXPIRED", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.warranty_status).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid warranty_status." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.trade_in_status !== undefined &&
+      updates.trade_in_status !== null &&
+      !new Set(["YES", "NO", "NA", "SUBJECT_TO_INSPECTION", "CONTACT", "CALL", "WALK_IN", "HIDDEN"]).has(
+        String(updates.trade_in_status).toUpperCase()
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid trade_in_status." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.seat_capacity !== undefined &&
+      updates.seat_capacity !== null &&
+      (
+        typeof updates.seat_capacity !== "number" ||
+        !Number.isInteger(updates.seat_capacity) ||
+        updates.seat_capacity < 0 ||
+        updates.seat_capacity > 30
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid seat_capacity." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.mileage_km !== undefined &&
+      updates.mileage_km !== null &&
+      (
+        typeof updates.mileage_km !== "number" ||
+        !Number.isInteger(updates.mileage_km) ||
+        updates.mileage_km < 0 ||
+        updates.mileage_km > 9999999
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid mileage_km." },
+        { status: 400 }
+      );
+    }
+
+
+    if (
+      updates.ownership_count !== undefined &&
+      updates.ownership_count !== null &&
+      (
+        typeof updates.ownership_count !== "number" ||
+        !Number.isInteger(updates.ownership_count) ||
+        updates.ownership_count < 0 ||
+        updates.ownership_count > 100
+      )
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid ownership_count." },
         { status: 400 }
       );
     }

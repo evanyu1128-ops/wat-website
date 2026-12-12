@@ -609,7 +609,252 @@ async function saveRow(row:any) {
           </div>
 
 
-          <div className="mt-6 rounded-xl border border-zinc-700 p-4">
+          <section className="mt-6 rounded-xl border border-blue-700 p-5">
+<h2 className="mb-5 text-xl font-bold">
+Vehicle Specifications & Condition
+</h2>
+<div className="grid gap-4 md:grid-cols-2">
+
+<label className="block text-sm">
+  Body Type
+  <select
+    value={row.body_type ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "body_type", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["SEDAN","SUV","MPV","HATCHBACK","COUPE","CONVERTIBLE","PICKUP","WAGON","VAN","COMMERCIAL","OTHER"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Drive Type
+  <select
+    value={row.drive_type ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "drive_type", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["FWD","RWD","AWD","4WD","OTHER"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Source Channel
+  <select
+    value={row.source_channel ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "source_channel", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["CARSOME","TRADE_IN","WALK_IN","AUCTION","DIRECT_OWNER","MUDAH","FACEBOOK","DEALER","FLEET","OTHER"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Accident History
+  <select
+    value={row.accident_history ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "accident_history", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","UNKNOWN","MINOR_REPAIR","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Flood History
+  <select
+    value={row.flood_history ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "flood_history", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","UNKNOWN","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Service History Status
+  <select
+    value={row.service_history_status ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "service_history_status", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","PARTIAL","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Spare Key Status
+  <select
+    value={row.spare_key_status ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "spare_key_status", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","UNKNOWN","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Warranty Status
+  <select
+    value={row.warranty_status ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "warranty_status", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","EXPIRED","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Trade In Status
+  <select
+    value={row.trade_in_status ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "trade_in_status", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  >
+    <option value="">Not Specified</option>
+
+    {["YES","NO","NA","SUBJECT_TO_INSPECTION","CONTACT","CALL","WALK_IN","HIDDEN"].map((option) => (
+      <option key={option} value={option}>
+        {option.replaceAll("_", " ")}
+      </option>
+    ))}
+
+  </select>
+</label>
+
+
+<label className="block text-sm">
+  Seat Capacity
+  <input
+    type="number"
+    min="0"
+    max="30"
+    step="1"
+    value={row.seat_capacity ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "seat_capacity", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Mileage Km
+  <input
+    type="number"
+    min="0"
+    max="9999999"
+    step="1"
+    value={row.mileage_km ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "mileage_km", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+
+<label className="block text-sm">
+  Ownership Count
+  <input
+    type="number"
+    min="0"
+    max="100"
+    step="1"
+    value={row.ownership_count ?? ""}
+    onChange={(e) =>
+      updateRow(row.id, "ownership_count", e.target.value)
+    }
+    className="mt-2 w-full rounded bg-zinc-800 p-3"
+  />
+</label>
+
+</div>
+</section>
+
+<div className="mt-6 rounded-xl border border-zinc-700 p-4">
 
             <div className="mb-3 text-lg font-bold">
               Owner Controls
