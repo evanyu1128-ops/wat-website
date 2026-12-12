@@ -42,6 +42,17 @@ export default function PuspakomEvidencePage() {
   const [linking, setLinking] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
+  const [scanning, setScanning] = useState(false);
+  const [scanResult, setScanResult] = useState<{
+    malware_scan_result: string;
+    scanner_version: string;
+    sha256: string;
+    file_size_bytes: number;
+    elapsed_ms: number;
+    database_updated: boolean;
+  } | null>(null);
+
+
   const [integrityResult, setIntegrityResult] = useState<{
     inspection_id: string;
     integrity_status: string;
@@ -199,6 +210,71 @@ export default function PuspakomEvidencePage() {
     }
   }
 
+
+
+  async function scanActualPdf() {
+    if (!inspectionId || scanning) {
+      setMessage("Select an inspection first.");
+      return;
+    }
+
+    setScanning(true);
+    setScanResult(null);
+    setMessage("Scanning actual private PDF...");
+
+    try {
+      await requireOwner();
+
+      const accessToken = await token();
+
+      if (!accessToken) {
+        throw new Error("Owner session missing.");
+      }
+
+      const response = await fetch(
+        "/api/evidence-malware-scan",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`
+          },
+          cache: "no-store",
+          body: JSON.stringify({
+            inspection_id: inspectionId
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error ||
+          result.message ||
+          "Malware scan failed."
+        );
+      }
+
+      setScanResult(result);
+
+      setMessage(
+        `Actual PDF scan: ${result.malware_scan_result}. ` +
+        (result.database_updated
+          ? "Database result saved. Review remains BLOCKED."
+          : "Database result not saved.")
+      );
+
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Malware scan failed."
+      );
+    } finally {
+      setScanning(false);
+    }
+  }
 
   async function verifyIntegrity() {
     if (!authorized || !inspectionId || verifying) {
@@ -600,6 +676,74 @@ export default function PuspakomEvidencePage() {
             <p className="font-bold text-yellow-300">
               Approval remains blocked until malware scanning
               and an authorized evidence review are completed.
+            </p>
+          </div>
+        )}
+      </section>
+
+
+      <section className="mt-8 rounded-xl border border-zinc-700 bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Actual PDF Malware Scan
+        </h2>
+
+        <p className="mb-4 text-sm text-zinc-400">
+          Scans the actual private evidence using native ClamAV.
+          This test does not update database scan status or approve evidence.
+        </p>
+
+        <button
+          type="button"
+          onClick={scanActualPdf}
+          disabled={
+            !authorized ||
+            !selectedInspection?.document_storage_path ||
+            scanning ||
+            verifying
+          }
+          className="rounded bg-blue-600 px-6 py-3 font-bold disabled:opacity-50"
+        >
+          {scanning ? "Scanning..." : "Scan Actual PDF"}
+        </button>
+
+        {scanResult && (
+          <div className="mt-5 space-y-2 rounded bg-zinc-800 p-5">
+            <p>
+              Malware Scan Result:
+              {" "}
+              <strong>{scanResult.malware_scan_result}</strong>
+            </p>
+
+            <p>
+              Scanner:
+              {" "}
+              {scanResult.scanner_version}
+            </p>
+
+            <p>
+              File Size:
+              {" "}
+              {scanResult.file_size_bytes} bytes
+            </p>
+
+            <p>
+              Duration:
+              {" "}
+              {scanResult.elapsed_ms} ms
+            </p>
+
+            <p className="break-all text-sm">
+              SHA-256:
+              {" "}
+              {scanResult.sha256}
+            </p>
+
+            <p className="font-bold text-yellow-300">
+              {scanResult.database_updated
+                ? "Database scan result saved."
+                : "Database scan result not saved."}
+              {" "}
+              Evidence review remains BLOCKED.
             </p>
           </div>
         )}
