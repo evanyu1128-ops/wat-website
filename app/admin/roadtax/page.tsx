@@ -60,6 +60,11 @@ export default function RoadTaxPage() {
   const [saving, setSaving] = useState(false);
   const [loadedStock, setLoadedStock] = useState("");
 
+  const [history, setHistory] = useState<any[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+
+
   async function getToken() {
     const { data } = await supabase.auth.getSession();
     return data.session?.access_token;
@@ -98,6 +103,55 @@ export default function RoadTaxPage() {
     };
   }, []);
 
+
+  async function loadHistory(selectedStockNo: string) {
+    setHistory([]);
+    setHistoryError("");
+
+    if (!selectedStockNo) return;
+
+    setHistoryLoading(true);
+
+    try {
+      const token = await getToken();
+
+      if (!token) {
+        throw new Error("Owner login required.");
+      }
+
+      const response = await fetch(
+        `/api/roadtax-history?stock_no=${encodeURIComponent(selectedStockNo)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          },
+          cache: "no-store"
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to load road tax history."
+        );
+      }
+
+      setHistory(
+        Array.isArray(result.history) ? result.history : []
+      );
+
+    } catch (error) {
+      setHistoryError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load history."
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
   async function loadVehicle() {
     if (!stockNo) {
       setMessage("Select a vehicle first.");
@@ -108,6 +162,8 @@ export default function RoadTaxPage() {
     setMessage("");
     setForm({});
     setLoadedStock("");
+    setHistory([]);
+    setHistoryError("");
 
     try {
       const token = await getToken();
@@ -141,6 +197,8 @@ export default function RoadTaxPage() {
 
       setForm(values);
       setLoadedStock(stockNo);
+
+      await loadHistory(stockNo);
 
       setMessage(
         result.roadtax
@@ -191,6 +249,8 @@ export default function RoadTaxPage() {
 
       setMessage(`Road tax saved successfully for ${stockNo}.`);
 
+      await loadHistory(stockNo);
+
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Save failed."
@@ -218,6 +278,8 @@ export default function RoadTaxPage() {
             setStockNo(e.target.value);
             setForm({});
             setLoadedStock("");
+            setHistory([]);
+            setHistoryError("");
             setMessage("Click Load Vehicle to retrieve its road tax record.");
           }}
           className="rounded bg-zinc-800 p-3"
@@ -299,6 +361,73 @@ export default function RoadTaxPage() {
       <p role="status" className="mt-5 text-yellow-300">
         {message}
       </p>
+
+      <section className="mt-10 rounded-xl border border-zinc-700 bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Road Tax Renewal History ({history.length})
+        </h2>
+
+        <p className="mb-4 text-zinc-400">
+          Previous road tax records archived when the road tax
+          number or coverage dates change.
+        </p>
+
+        {historyLoading && (
+          <p>Loading renewal history...</p>
+        )}
+
+        {historyError && (
+          <p role="alert" className="text-red-400">
+            {historyError}
+          </p>
+        )}
+
+        {!historyLoading && !historyError && history.length === 0 && (
+          <p className="text-zinc-400">
+            No previous road tax records.
+          </p>
+        )}
+
+        <div className="space-y-4">
+          {history.map(record => (
+            <div
+              key={record.id}
+              className="rounded-lg bg-zinc-800 p-4"
+            >
+              <div className="font-bold">
+                {record.roadtax_number || "No Road Tax Number"}
+              </div>
+
+              <div>
+                JPJ Reference: {record.jpj_reference || "N/A"}
+              </div>
+
+              <div>
+                Duration: {record.roadtax_duration_months ?? "N/A"} months
+              </div>
+
+              <div>
+                Period: {record.roadtax_start_date || "N/A"}
+                {" to "}
+                {record.roadtax_expiry_date || "N/A"}
+              </div>
+
+              <div>
+                Fee: RM {record.roadtax_fee ?? "N/A"}
+              </div>
+
+              <div>
+                Payment: {record.payment_status || "N/A"}
+              </div>
+
+              <div className="text-sm text-zinc-400">
+                Archived: {record.archived_at}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </main>
   );
 }
