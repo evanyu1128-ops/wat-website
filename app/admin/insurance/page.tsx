@@ -47,8 +47,59 @@ export default function InsurancePage() {
   const [windscreenCover, setWindscreenCover] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [history, setHistory] = useState<any[]>([]);
+  const [historyError, setHistoryError] = useState("");
+  const [historyLoading, setHistoryLoading] = useState(false);
+
   const [loadingVehicle, setLoadingVehicle] = useState(false);
 
+
+
+  async function loadHistory(selectedStockNo: string) {
+    setHistory([]);
+    setHistoryError("");
+
+    if (!selectedStockNo) return;
+
+    setHistoryLoading(true);
+
+    try {
+      const accessToken = await token();
+
+      if (!accessToken) {
+        throw new Error("Owner login required.");
+      }
+
+      const response = await fetch(
+        `/api/insurance-history?stock_no=${encodeURIComponent(selectedStockNo)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          },
+          cache: "no-store"
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to load insurance history."
+        );
+      }
+
+      setHistory(result.history ?? []);
+
+    } catch (error) {
+      setHistoryError(
+        error instanceof Error
+          ? error.message
+          : "Unable to load insurance history."
+      );
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
 
   async function loadVehicles() {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -77,6 +128,9 @@ export default function InsurancePage() {
   }
 
   async function load() {
+    setHistory([]);
+    setHistoryError("");
+    void loadHistory(stockNo);
     setMessage("");
     setLoadingVehicle(true);
 
@@ -172,6 +226,7 @@ export default function InsurancePage() {
       }
 
       setMessage(`Insurance saved successfully for ${stockNo}.`);
+      await loadHistory(stockNo);
 
     } catch (error) {
       setMessage(
@@ -198,6 +253,8 @@ export default function InsurancePage() {
           value={stockNo}
           onChange={e => {
             setStockNo(e.target.value);
+            setHistory([]);
+            setHistoryError("");
             setForm({});
             setFloodCover(false);
             setWindscreenCover(false);
@@ -302,6 +359,72 @@ export default function InsurancePage() {
       <p role="status" className="mt-5 text-yellow-300">
         {message}
       </p>
+
+      <section className="mt-10 rounded-xl border border-zinc-700 bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Insurance Renewal History
+        </h2>
+
+        <p className="mb-4 text-zinc-400">
+          Previous policies archived when a policy number or coverage period changes.
+        </p>
+
+        {historyLoading && (
+          <p>Loading insurance history...</p>
+        )}
+
+        {historyError && (
+          <p role="alert" className="text-red-400">
+            {historyError}
+          </p>
+        )}
+
+        {!historyLoading && !historyError && history.length === 0 && (
+          <p className="text-zinc-400">
+            No previous insurance policies recorded.
+          </p>
+        )}
+
+        <div className="space-y-4">
+          {history.map(record => (
+            <div
+              key={record.id}
+              className="rounded-lg bg-zinc-800 p-4"
+            >
+              <div className="font-bold">
+                {record.policy_number || "No Policy Number"}
+              </div>
+
+              <div>
+                Provider: {record.provider || "N/A"}
+              </div>
+
+              <div>
+                Coverage: {record.coverage_type || "N/A"}
+              </div>
+
+              <div>
+                Period: {record.policy_start_date || "N/A"}
+                {" to "}
+                {record.policy_expiry_date || "N/A"}
+              </div>
+
+              <div>
+                Premium: RM {record.total_premium ?? "N/A"}
+              </div>
+
+              <div>
+                NCD: {record.ncd_percent ?? "N/A"}%
+              </div>
+
+              <div className="text-sm text-zinc-400">
+                Archived: {record.archived_at}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
     </main>
   );
 }
