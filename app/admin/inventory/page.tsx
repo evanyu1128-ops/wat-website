@@ -74,21 +74,61 @@ async function createVehicle() {
   const [rows,setRows] =
     useState<any[]>([]);
 
-  async function loadData() {
 
-    const { data } =
-      await supabase
-        .from("vehicles_inventory")
-        .select("*")
-        .order(
-          "created_at",
-          {
-            ascending:false,
-          }
-        );
+async function loadData() {
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
+
+    if (sessionError || !sessionData.session?.access_token) {
+      setRows([]);
+      window.location.href = "/admin/login";
+      return;
+    }
+
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      setRows([]);
+      window.location.href = "/admin/login";
+      return;
+    }
+
+    const { data: owner, error: ownerError } = await supabase
+      .from("wat_admin_users")
+      .select("role,active")
+      .eq("user_id", userData.user.id)
+      .single();
+
+    if (ownerError || owner?.role !== "OWNER" || !owner.active) {
+      setRows([]);
+      alert("Owner access required.");
+      window.location.href = "/admin/login";
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("vehicles_inventory")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("INVENTORY_LOAD_ERROR", error);
+      setRows([]);
+      alert("Unable to load inventory: " + error.message);
+      return;
+    }
 
     setRows(data ?? []);
+
+  } catch (error) {
+    console.error("INVENTORY_LOAD_ERROR", error);
+    setRows([]);
+    alert("Unable to load inventory.");
   }
+}
+
 
   useEffect(() => {
     loadData();
