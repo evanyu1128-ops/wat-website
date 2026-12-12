@@ -1,0 +1,256 @@
+import { connection, NextResponse } from "next/server";
+import { getOwnerClient } from "../../../lib/owner-auth";
+
+const FIELDS = [
+  "provider",
+  "insurance_type",
+  "product_name",
+  "policy_number",
+  "cover_note_number",
+  "coverage_type",
+  "sum_insured_type",
+  "sum_insured",
+  "ncd_percent",
+  "basic_premium",
+  "gross_premium",
+  "total_premium",
+  "compulsory_excess",
+  "voluntary_excess",
+  "flood_cover",
+  "windscreen_cover",
+  "windscreen_sum_insured",
+  "policy_start_date",
+  "policy_expiry_date",
+  "payment_status",
+  "renewal_status",
+  "internal_notes"
+] as const;
+
+const NUMERIC = new Set<string>([
+  "sum_insured",
+  "ncd_percent",
+  "basic_premium",
+  "gross_premium",
+  "total_premium",
+  "compulsory_excess",
+  "voluntary_excess",
+  "windscreen_sum_insured"
+]);
+
+const BOOLEAN = new Set<string>([
+  "flood_cover",
+  "windscreen_cover"
+]);
+
+const DATE = new Set<string>([
+  "policy_start_date",
+  "policy_expiry_date"
+]);
+
+function unauthorized() {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Owner authorization required."
+    },
+    { status: 401 }
+  );
+}
+
+export async function GET(request: Request) {
+  await connection();
+
+  const client = await getOwnerClient(request);
+
+  if (!client) return unauthorized();
+
+  const stockNo = new URL(request.url)
+    .searchParams.get("stock_no");
+
+  if (!stockNo) {
+    return NextResponse.json(
+      { success: false, error: "Stock number required." },
+      { status: 400 }
+    );
+  }
+
+  const { data, error } = await client
+    .from("wat_vehicle_insurance")
+    .select("*")
+    .eq("stock_no", stockNo)
+    .maybeSingle();
+
+  if (error) {
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json(
+    { success: true, insurance: data },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
+
+export async function POST(request: Request) {
+  await connection();
+
+  const client = await getOwnerClient(request);
+
+  if (!client) return unauthorized();
+
+  try {
+    const body = await request.json();
+
+    const stockNo = String(body.stock_no ?? "")
+      .trim()
+      .toUpperCase();
+
+    if (!/^STK[A-Z0-9_-]{1,30}$/.test(stockNo)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid stock number." },
+        { status: 400 }
+      );
+    }
+
+    const { data: vehicle, error: vehicleError } =
+      await client
+        .from("vehicles_inventory")
+        .select("stock_no")
+        .eq("stock_no", stockNo)
+        .maybeSingle();
+
+    if (vehicleError || !vehicle) {
+      return NextResponse.json(
+        { success: false, error: "Vehicle not found." },
+        { status: 404 }
+      );
+    }
+
+    const updates: Record<string, unknown> = {
+      stock_no: stockNo,
+      updated_at: new Date().toISOString()
+    };
+
+    for (const field of FIELDS) {
+      if (!Object.prototype.hasOwnProperty.call(body, field)) {
+        continue;
+      }
+
+      const value = body[field];
+
+      if (BOOLEAN.has(field)) {
+        if (value !== null && typeof value !== "boolean") {
+          return NextResponse.json(
+            { success: false, error: `Invalid ${field}.` },
+            { status: 400 }
+          );
+        }
+
+        updates[field] = value;
+      } else if (NUMERIC.has(field)) {
+        if (value === "" || value === null) {
+          updates[field] = null;
+        } else {
+          const number = Number(value);
+
+          if (!Number.isFinite(number) || number < 0) {
+            return NextResponse.json(
+              { success: false, error: `Invalid ${field}.` },
+              { status: 400 }
+            );
+          }
+
+          updates[field] = number;
+        }
+      } else if (DATE.has(field)) {
+        if (value === "" || value === null) {
+          updates[field] = null;
+        } else if (
+          typeof value === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          !Number.isNaN(Date.parse(value))
+        ) {
+          updates[field] = value;
+        } else {
+          return NextResponse.json(
+            { success: false, error: `Invalid ${field}.` },
+            { status: 400 }
+          );
+        }
+      } else {
+        updates[field] =
+          value === "" || value === null
+            ? null
+            : String(value).trim();
+      }
+    }
+
+    const coverage = updates.coverage_type;
+
+    if (
+      coverage != null &&
+      !["COMPREHENSIVE", "TPFT", "THIRD_PARTY"]
+        .includes(String(coverage))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid coverage type." },
+        { status: 400 }
+      );
+    }
+
+    const ncd = updates.ncd_percent;
+
+    if (
+      ncd != null &&
+      ![0, 25, 30, 38.33, 45, 55].includes(Number(ncd))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid NCD percentage." },
+        { status: 400 }
+      );
+    }
+
+    const start = updates.policy_start_date;
+    const expiry = updates.policy_expiry_date;
+
+    if (
+      typeof start === "string" &&
+      typeof expiry === "string" &&
+      expiry < start
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Expiry date cannot precede start date."
+        },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await client
+      .from("wat_vehicle_insurance")
+      .upsert(updates, { onConflict: "stock_no" })
+      .select()
+      .single();
+
+    if (error) {
+      return NextResponse.json(
+        { success: false, error: error.message },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      insurance: data
+    });
+
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "Unable to save insurance." },
+      { status: 500 }
+    );
+  }
+}
