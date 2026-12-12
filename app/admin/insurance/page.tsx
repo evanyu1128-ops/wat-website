@@ -88,7 +88,17 @@ export default function InsurancePage() {
         );
       }
 
-      setHistory(result.history ?? []);
+      const records = Array.isArray(result.history)
+        ? result.history
+        : [];
+
+      setHistory(records);
+
+      console.info(
+        "INSURANCE_HISTORY_LOADED",
+        selectedStockNo,
+        records.length
+      );
 
     } catch (error) {
       setHistoryError(
@@ -385,6 +395,8 @@ export default function InsurancePage() {
       <section className="mt-10 rounded-xl border border-zinc-700 bg-zinc-900 p-6">
         <h2 className="mb-4 text-2xl font-bold">
           Insurance Renewal History
+          {" "}
+          ({history.length})
         </h2>
 
         <p className="mb-4 text-zinc-400">
