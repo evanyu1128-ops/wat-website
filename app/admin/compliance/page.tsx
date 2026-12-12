@@ -1,110 +1,188 @@
 "use client";
 
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabase } from "../../../lib/supabase";
+
+type Alert = {
+  id: string;
+  stock_no: string;
+  make: string;
+  model: string;
+  expiry_date: string;
+  days_remaining: number;
+  alert_status: "EXPIRED" | "EXPIRING";
+};
+
+type ComplianceData = {
+  insurance: Alert[];
+  roadtax: Alert[];
+  puspakom: Alert[];
+  warranty: Alert[];
+};
+
+const SECTIONS: {
+  key: keyof ComplianceData;
+  title: string;
+}[] = [
+  { key: "insurance", title: "Insurance" },
+  { key: "roadtax", title: "Road Tax" },
+  { key: "puspakom", title: "PUSPAKOM" },
+  { key: "warranty", title: "Warranty" }
+];
 
 export default function CompliancePage() {
-
-  const [data,setData] =
-    useState<any>(null);
+  const [data, setData] = useState<ComplianceData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
 
     async function load() {
+      try {
+        const { data: sessionData } =
+          await supabase.auth.getSession();
 
-      const r =
-        await fetch(
-          "/api/compliance-alerts"
+        const token = sessionData.session?.access_token;
+
+        if (!token) {
+          if (!cancelled) {
+            setError("Owner login required.");
+            setLoading(false);
+          }
+          return;
+        }
+
+        const response = await fetch(
+          "/api/compliance-alerts",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            },
+            cache: "no-store"
+          }
         );
 
-      const d =
-        await r.json();
+        const result = await response.json();
 
-      setData(d);
+        if (!response.ok || !result.success) {
+          throw new Error(
+            result.error || "Unable to load compliance alerts."
+          );
+        }
+
+        if (!cancelled) {
+          setData(result);
+          setError("");
+        }
+
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load compliance alerts."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     }
 
     load();
 
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (!data) {
-
-    return (
-      <div className="p-10">
-        Loading...
-      </div>
-    );
-
-  }
-
   return (
-
-    <main className="min-h-screen bg-black p-10 text-white">
-
-      <h1 className="mb-8 text-5xl font-bold">
+    <main className="min-h-screen bg-black p-6 text-white md:p-10">
+      <h1 className="mb-6 text-4xl font-bold">
         Compliance Dashboard
       </h1>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <p className="mb-8 text-zinc-400">
+        Expired documents and renewals due within 30 days.
+      </p>
 
-        <div className="rounded-xl bg-zinc-900 p-6">
+      {loading && <p>Loading compliance alerts...</p>}
 
-          <h2 className="mb-4 text-2xl font-bold">
-            Insurance Alerts
-          </h2>
+      {error && (
+        <div role="alert" className="rounded bg-red-950 p-5">
+          <p>{error}</p>
 
-          {data.insurance.map((x:any) => (
-            <div key={x.id}>
-              {x.stock_no}
-            </div>
-          ))}
-
+          <Link
+            href="/admin/login"
+            className="mt-3 inline-block underline"
+          >
+            Owner Login
+          </Link>
         </div>
+      )}
 
-        <div className="rounded-xl bg-zinc-900 p-6">
+      {data && (
+        <div className="grid gap-6 md:grid-cols-2">
+          {SECTIONS.map(section => {
+            const alerts = data[section.key];
 
-          <h2 className="mb-4 text-2xl font-bold">
-            Road Tax Alerts
-          </h2>
+            return (
+              <section
+                key={section.key}
+                className="rounded-xl bg-zinc-900 p-6"
+              >
+                <h2 className="mb-4 text-2xl font-bold">
+                  {section.title}
+                </h2>
 
-          {data.roadtax.map((x:any) => (
-            <div key={x.id}>
-              {x.stock_no}
-            </div>
-          ))}
+                <p className="mb-4 text-zinc-400">
+                  {alerts.length} alert(s)
+                </p>
 
+                {alerts.length === 0 && (
+                  <p className="text-green-400">
+                    No expiry alerts within 30 days.
+                  </p>
+                )}
+
+                {alerts.map(alert => (
+                  <div
+                    key={alert.id}
+                    className="mb-3 rounded-lg bg-zinc-800 p-4"
+                  >
+                    <div className="font-bold">
+                      {alert.stock_no}
+                    </div>
+
+                    <div>
+                      {alert.make} {alert.model}
+                    </div>
+
+                    <div className="text-sm text-zinc-300">
+                      Expiry: {alert.expiry_date}
+                    </div>
+
+                    <div
+                      className={
+                        alert.alert_status === "EXPIRED"
+                          ? "mt-2 font-bold text-red-400"
+                          : "mt-2 font-bold text-yellow-400"
+                      }
+                    >
+                      {alert.alert_status}
+                      {" | "}
+                      {alert.days_remaining} day(s)
+                    </div>
+                  </div>
+                ))}
+              </section>
+            );
+          })}
         </div>
-
-        <div className="rounded-xl bg-zinc-900 p-6">
-
-          <h2 className="mb-4 text-2xl font-bold">
-            PUSPAKOM Alerts
-          </h2>
-
-          {data.puspakom.map((x:any) => (
-            <div key={x.id}>
-              {x.stock_no}
-            </div>
-          ))}
-
-        </div>
-
-        <div className="rounded-xl bg-zinc-900 p-6">
-
-          <h2 className="mb-4 text-2xl font-bold">
-            Warranty Alerts
-          </h2>
-
-          {data.warranty.map((x:any) => (
-            <div key={x.id}>
-              {x.stock_no}
-            </div>
-          ))}
-
-        </div>
-
-      </div>
-
+      )}
     </main>
-
   );
 }
