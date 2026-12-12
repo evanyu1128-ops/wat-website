@@ -101,7 +101,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const [vehicleResult, insuranceResult, roadtaxResult] = await Promise.all([
+    const [vehicleResult, insuranceResult, roadtaxResult, puspakomResult] = await Promise.all([
       client
         .from("vehicles_inventory")
         .select(`
@@ -126,7 +126,21 @@ export async function GET(request: Request) {
 
       client
         .from("wat_vehicle_roadtax")
-        .select("stock_no,roadtax_expiry_date,renewal_status")
+        .select("stock_no,roadtax_expiry_date,renewal_status"),
+
+      client
+        .from("wat_puspakom_inspections")
+        .select(`
+          id,
+          stock_no,
+          inspection_type,
+          inspection_result,
+          inspection_date,
+          expiry_date,
+          inspection_reference,
+          created_at
+        `)
+        .order("created_at", { ascending: false })
     ]);
 
     if (vehicleResult.error) {
@@ -187,6 +201,31 @@ export async function GET(request: Request) {
       });
     }
 
+
+    if (puspakomResult.error) {
+      console.error("COMPLIANCE_PUSPAKOM_ERROR", puspakomResult.error);
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unable to load PUSPAKOM inspections."
+        },
+        { status: 500 }
+      );
+    }
+
+    type Inspection = NonNullable<typeof puspakomResult.data>[number];
+
+    const latestPuspakom = new Map<string, Inspection>();
+
+    // Query is ordered newest first.
+    // Only the latest record for each vehicle is authoritative.
+    for (const record of puspakomResult.data ?? []) {
+      if (!latestPuspakom.has(record.stock_no)) {
+        latestPuspakom.set(record.stock_no, record);
+      }
+    }
+
     const vehicles = (vehicleResult.data ?? []) as Vehicle[];
 
     const insuranceRecords =
@@ -202,6 +241,16 @@ export async function GET(request: Request) {
     const roadtax: Alert[] = [];
     const puspakom: Alert[] = [];
     const warranty: Alert[] = [];
+
+    const puspakomAttention: {
+      stock_no: string;
+      make: string;
+      model: string;
+      inspection_type: string;
+      inspection_result: string;
+      inspection_date: string | null;
+      inspection_reference: string | null;
+    }[] = [];
 
     for (const vehicle of vehicles) {
       const policy = insuranceMap.get(vehicle.stock_no);
@@ -241,13 +290,42 @@ export async function GET(request: Request) {
         roadtax.push(roadtaxAlert);
       }
 
-      const puspakomAlert = createAlert(
-        vehicle,
-        vehicle.puspakom_expiry
-      );
+      const latestInspection = latestPuspakom.get(vehicle.stock_no);
 
-      if (puspakomAlert) {
-        puspakom.push(puspakomAlert);
+      if (latestInspection) {
+        if (latestInspection.inspection_result === "PASS") {
+          const puspakomAlert = createAlert(
+            vehicle,
+            latestInspection.expiry_date,
+            "PUSPAKOM_MODULE"
+          );
+
+          if (puspakomAlert) {
+            puspakom.push(puspakomAlert);
+          }
+        } else {
+          // A failed, pending or cancelled inspection must not
+          // fall back to an older legacy PASS/expiry.
+          puspakomAttention.push({
+            stock_no: vehicle.stock_no,
+            make: vehicle.make,
+            model: vehicle.model,
+            inspection_type: latestInspection.inspection_type,
+            inspection_result: latestInspection.inspection_result,
+            inspection_date: latestInspection.inspection_date,
+            inspection_reference: latestInspection.inspection_reference
+          });
+        }
+      } else {
+        const legacyAlert = createAlert(
+          vehicle,
+          vehicle.puspakom_expiry,
+          "LEGACY_INVENTORY"
+        );
+
+        if (legacyAlert) {
+          puspakom.push(legacyAlert);
+        }
       }
 
       const warrantyAlert = createAlert(
@@ -266,6 +344,7 @@ export async function GET(request: Request) {
         insurance: sortAlerts(insurance),
         roadtax: sortAlerts(roadtax),
         puspakom: sortAlerts(puspakom),
+        puspakom_attention: puspakomAttention,
         warranty: sortAlerts(warranty)
       },
       {

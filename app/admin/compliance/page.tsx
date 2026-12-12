@@ -15,15 +15,26 @@ type Alert = {
   reminder_window?: number;
 };
 
+type PuspakomAttention = {
+  stock_no: string;
+  make: string;
+  model: string;
+  inspection_type: string;
+  inspection_result: string;
+  inspection_date: string | null;
+  inspection_reference: string | null;
+};
+
 type ComplianceData = {
   insurance: Alert[];
   roadtax: Alert[];
   puspakom: Alert[];
+  puspakom_attention: PuspakomAttention[];
   warranty: Alert[];
 };
 
 const SECTIONS: {
-  key: keyof ComplianceData;
+  key: "insurance" | "roadtax" | "puspakom" | "warranty";
   title: string;
 }[] = [
   { key: "insurance", title: "Insurance" },
@@ -194,6 +205,47 @@ export default function CompliancePage() {
           })}
         </div>
       )}
+
+      {data && data.puspakom_attention.length > 0 && (
+        <section className="mt-8 rounded-xl border border-red-700 bg-zinc-900 p-6">
+          <h2 className="mb-4 text-2xl font-bold text-red-400">
+            PUSPAKOM Action Required ({data.puspakom_attention.length})
+          </h2>
+
+          <p className="mb-4 text-zinc-400">
+            These inspections are not confirmed as passed.
+            Review the inspection result before relying on any certificate.
+          </p>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            {data.puspakom_attention.map(record => (
+              <div
+                key={record.stock_no}
+                className="rounded-lg bg-zinc-800 p-4"
+              >
+                <div className="font-bold">
+                  {record.stock_no} - {record.make} {record.model}
+                </div>
+
+                <div>Type: {record.inspection_type}</div>
+
+                <div className="font-bold text-red-400">
+                  Status: {record.inspection_result}
+                </div>
+
+                <div>
+                  Date: {record.inspection_date || "Not specified"}
+                </div>
+
+                <div>
+                  Reference: {record.inspection_reference || "N/A"}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
     </main>
   );
 }
