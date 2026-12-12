@@ -215,7 +215,15 @@ export default function RoadTaxPage() {
     }
   }
 
-  async function save() {
+  async function save(renewalMode = false) {
+    if (renewalMode) {
+      const confirmed = window.confirm(
+        `Renew road tax for ${stockNo}? The previous record will be archived.`
+      );
+
+      if (!confirmed) return;
+    }
+
     if (!stockNo || loadedStock !== stockNo) {
       setMessage("Load the selected vehicle before saving.");
       return;
@@ -237,6 +245,7 @@ export default function RoadTaxPage() {
         },
         body: JSON.stringify({
           stock_no: stockNo,
+          renewal_mode: renewalMode,
           ...form
         })
       });
@@ -247,7 +256,11 @@ export default function RoadTaxPage() {
         throw new Error(result.error || "Save failed.");
       }
 
-      setMessage(`Road tax saved successfully for ${stockNo}.`);
+      setMessage(
+        renewalMode
+          ? `Road tax renewed successfully for ${stockNo}. Previous record archived.`
+          : `Road tax saved successfully for ${stockNo}.`
+      );
 
       await loadHistory(stockNo);
 
@@ -351,11 +364,20 @@ export default function RoadTaxPage() {
 
       <button
         type="button"
-        onClick={save}
+        onClick={() => save(false)}
         disabled={saving || !stockNo || loadedStock !== stockNo}
         className="mt-8 rounded bg-green-600 px-8 py-3 font-bold disabled:opacity-50"
       >
         {saving ? "Saving..." : "Save Road Tax"}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => save(true)}
+        disabled={saving || !stockNo || loadedStock !== stockNo}
+        className="ml-3 mt-8 rounded bg-amber-600 px-8 py-3 font-bold disabled:opacity-50"
+      >
+        Renew Road Tax
       </button>
 
       <p role="status" className="mt-5 text-yellow-300">

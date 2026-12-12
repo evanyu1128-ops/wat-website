@@ -105,6 +105,15 @@ export async function POST(request: Request) {
     if (vehicleError) return fail(vehicleError.message, 500);
     if (!vehicle) return fail("Vehicle not found.", 404);
 
+    if (
+      body.renewal_mode !== undefined &&
+      typeof body.renewal_mode !== "boolean"
+    ) {
+      return fail("Invalid renewal mode.", 400);
+    }
+
+    const renewalMode = body.renewal_mode === true;
+
     const updates: Record<string, unknown> = {
       stock_no: stockNo,
       updated_at: new Date().toISOString()
@@ -226,6 +235,71 @@ export async function POST(request: Request) {
       }
     }
 
+    const { data: existing, error: existingError } = await client
+      .from("wat_vehicle_roadtax")
+      .select(`
+        id,
+        roadtax_number,
+        roadtax_start_date,
+        roadtax_expiry_date
+      `)
+      .eq("stock_no", stockNo)
+      .maybeSingle();
+
+    if (existingError) {
+      return fail(existingError.message, 500);
+    }
+
+    const identityFields = [
+      "roadtax_number",
+      "roadtax_start_date",
+      "roadtax_expiry_date"
+    ] as const;
+
+    const identityChanged = existing
+      ? identityFields.some(field =>
+          updates[field] !== undefined &&
+          updates[field] !== existing[field]
+        )
+      : false;
+
+    if (existing && identityChanged && !renewalMode) {
+      return fail(
+        "Road tax number or coverage dates changed. Use Renew Road Tax to confirm replacement.",
+        409
+      );
+    }
+
+    if (renewalMode && !existing) {
+      return fail(
+        "No existing road tax record. Use Save Road Tax.",
+        400
+      );
+    }
+
+    if (renewalMode && !identityChanged) {
+      return fail(
+        "Renewal requires a changed road tax number or coverage period.",
+        400
+      );
+    }
+
+    if (
+      renewalMode &&
+      (
+        !updates.roadtax_number ||
+        !updates.roadtax_start_date ||
+        !updates.roadtax_expiry_date
+      )
+    ) {
+      return fail(
+        "Renewal requires road tax number, start date and expiry date.",
+        400
+      );
+    }
+
+    // PostgreSQL trigger archives the previous road tax record
+    // atomically during the UPDATE transaction.
     const { data, error } = await client
       .from("wat_vehicle_roadtax")
       .upsert(updates, { onConflict: "stock_no" })
