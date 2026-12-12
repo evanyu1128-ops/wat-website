@@ -1,5 +1,8 @@
 "use client";
 
+import { ownerFetch } from "../../../lib/owner-fetch";
+
+
 import { useEffect,useState } from "react";
 
 export default function KPIPage() {
@@ -12,9 +15,7 @@ export default function KPIPage() {
     async function load() {
 
       const r =
-        await fetch(
-          "/api/kpi-dashboard"
-        );
+        await ownerFetch("/api/kpi-dashboard");
 
       const d =
         await r.json();

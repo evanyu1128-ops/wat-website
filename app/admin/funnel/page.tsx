@@ -1,5 +1,8 @@
 "use client";
 
+import { ownerFetch } from "../../../lib/owner-fetch";
+
+
 import { useEffect,useState } from "react";
 
 export default function FunnelPage() {
@@ -12,9 +15,7 @@ export default function FunnelPage() {
     async function load() {
 
       const r =
-        await fetch(
-          "/api/conversion-funnel"
-        );
+        await ownerFetch("/api/conversion-funnel");
 
       const d =
         await r.json();

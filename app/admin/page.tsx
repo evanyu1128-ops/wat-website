@@ -1,5 +1,8 @@
 "use client";
 
+import { ownerFetch } from "../../lib/owner-fetch";
+
+
 import { useEffect,useState } from "react";
 import Link from "next/link";
 
@@ -11,9 +14,7 @@ export default function AdminPage() {
   useEffect(() => {
     async function load() {
       const response =
-        await fetch(
-          "/api/dashboard-stats"
-        );
+        await ownerFetch("/api/dashboard-stats");
 
       const data =
         await response.json();
@@ -27,7 +28,7 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-black p-10 text-white">
 
-      
+
 
       <h1 className="mb-8 text-5xl font-bold">
         CRM Dashboard
@@ -125,7 +126,7 @@ export default function AdminPage() {
           Vehicle Inventory
         </Link>
 
-      
+
         <Link
           href="/admin/reports"
           className="rounded-xl bg-zinc-900 p-6"

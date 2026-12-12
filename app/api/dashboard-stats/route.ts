@@ -1,35 +1,55 @@
-import { supabase } from "../../../lib/supabase";
+import { connection } from "next/server";
+import { getOwnerClient } from "../../../lib/owner-auth";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(request: Request) {
+  await connection();
+
+  const ownerClient = await getOwnerClient(request);
+
+  if (!ownerClient) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Owner authorization required."
+      },
+      {
+        status: 401,
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
+    );
+  }
+
 
   const customers =
-    await supabase
+    await ownerClient
       .from("customers")
       .select("*", { count:"exact", head:true });
 
   const loans =
-    await supabase
+    await ownerClient
       .from("loan_applications")
       .select("*", { count:"exact", head:true });
 
   const testDrives =
-    await supabase
+    await ownerClient
       .from("test_drives")
       .select("*", { count:"exact", head:true });
 
   const tradeIns =
-    await supabase
+    await ownerClient
       .from("trade_ins")
       .select("*", { count:"exact", head:true });
 
   const activities =
-    await supabase
+    await ownerClient
       .from("activities")
       .select("*", { count:"exact", head:true });
 
   const inventory =
-    await supabase
+    await ownerClient
       .from("vehicles_inventory")
       .select("*", { count:"exact", head:true });
 

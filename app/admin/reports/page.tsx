@@ -1,5 +1,8 @@
 "use client";
 
+import { ownerFetch } from "../../../lib/owner-fetch";
+
+
 import { useEffect,useState } from "react";
 
 export default function ReportsPage() {
@@ -12,9 +15,7 @@ export default function ReportsPage() {
     async function load() {
 
       const r =
-        await fetch(
-          "/api/dashboard-report"
-        );
+        await ownerFetch("/api/dashboard-report");
 
       const d =
         await r.json();
