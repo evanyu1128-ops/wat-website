@@ -98,7 +98,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const [vehicleResult, insuranceResult] = await Promise.all([
+    const [vehicleResult, insuranceResult, roadtaxResult] = await Promise.all([
       client
         .from("vehicles_inventory")
         .select(`
@@ -119,7 +119,11 @@ export async function GET(request: Request) {
           provider,
           policy_number,
           policy_expiry_date
-        `)
+        `),
+
+      client
+        .from("wat_vehicle_roadtax")
+        .select("stock_no,roadtax_expiry_date,renewal_status")
     ]);
 
     if (vehicleResult.error) {
@@ -150,6 +154,34 @@ export async function GET(request: Request) {
         },
         { status: 500 }
       );
+    }
+
+
+    if (roadtaxResult.error) {
+      console.error("COMPLIANCE_ROADTAX_ERROR", roadtaxResult.error);
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Unable to load road tax compliance."
+        },
+        { status: 500 }
+      );
+    }
+
+    const roadtaxMap = new Map<
+      string,
+      {
+        roadtax_expiry_date: string | null;
+        renewal_status: string | null;
+      }
+    >();
+
+    for (const record of roadtaxResult.data ?? []) {
+      roadtaxMap.set(record.stock_no, {
+        roadtax_expiry_date: record.roadtax_expiry_date,
+        renewal_status: record.renewal_status
+      });
     }
 
     const vehicles = (vehicleResult.data ?? []) as Vehicle[];
@@ -188,9 +220,16 @@ export async function GET(request: Request) {
         insurance.push(insuranceAlert);
       }
 
+      const dedicatedRoadtax = roadtaxMap.get(vehicle.stock_no);
+
+      const roadtaxExpiry = dedicatedRoadtax
+        ? dedicatedRoadtax.roadtax_expiry_date
+        : vehicle.roadtax_expiry;
+
       const roadtaxAlert = createAlert(
         vehicle,
-        vehicle.roadtax_expiry
+        roadtaxExpiry,
+        dedicatedRoadtax ? "ROADTAX_MODULE" : "LEGACY_INVENTORY"
       );
 
       if (roadtaxAlert) {

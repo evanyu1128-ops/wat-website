@@ -184,6 +184,48 @@ export async function POST(request: Request) {
       );
     }
 
+
+    // Validate the declared road tax duration against the dates.
+    // Allow a one-day tolerance for inclusive expiry conventions.
+    const duration = updates.roadtax_duration_months;
+
+    if (
+      typeof duration === "number" &&
+      typeof start === "string" &&
+      typeof expiry === "string"
+    ) {
+      const [year, month, day] = start.split("-").map(Number);
+
+      const expected = new Date(
+        Date.UTC(year, month - 1, 1)
+      );
+
+      expected.setUTCMonth(expected.getUTCMonth() + duration);
+
+      const lastDay = new Date(
+        Date.UTC(
+          expected.getUTCFullYear(),
+          expected.getUTCMonth() + 1,
+          0
+        )
+      ).getUTCDate();
+
+      expected.setUTCDate(Math.min(day, lastDay));
+
+      const actualExpiry = new Date(expiry + "T00:00:00Z");
+
+      const difference = Math.abs(
+        actualExpiry.getTime() - expected.getTime()
+      ) / 86400000;
+
+      if (difference > 1) {
+        return fail(
+          `Road tax duration is ${duration} months, but expiry date does not match the start date.`,
+          400
+        );
+      }
+    }
+
     const { data, error } = await client
       .from("wat_vehicle_roadtax")
       .upsert(updates, { onConflict: "stock_no" })
