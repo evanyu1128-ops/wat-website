@@ -37,11 +37,38 @@ const FIELDS: [string, string, string][] = [
 
 export default function InsurancePage() {
   const [stockNo, setStockNo] = useState("STK006");
+
+  const [vehicles, setVehicles] = useState<
+    { stock_no: string; make: string; model: string }[]
+  >([]);
+
   const [form, setForm] = useState<Record<string, string>>({});
   const [floodCover, setFloodCover] = useState(false);
   const [windscreenCover, setWindscreenCover] = useState(false);
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+
+
+  async function loadVehicles() {
+    const { data: sessionData } = await supabase.auth.getSession();
+
+    if (!sessionData.session?.access_token) {
+      setMessage("Owner login required.");
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("vehicles_inventory")
+      .select("stock_no,make,model")
+      .order("stock_no");
+
+    if (error) {
+      setMessage("Unable to load vehicles: " + error.message);
+      return;
+    }
+
+    setVehicles(data ?? []);
+  }
 
   async function token() {
     const { data } = await supabase.auth.getSession();
@@ -98,6 +125,7 @@ export default function InsurancePage() {
   }
 
   useEffect(() => {
+    loadVehicles();
     load();
     // Initial load only. Use the Load button when changing stock.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,12 +184,23 @@ export default function InsurancePage() {
       </p>
 
       <div className="mb-8 flex flex-wrap gap-3">
-        <input
-          aria-label="Stock Number"
+        <select
+          aria-label="Select Vehicle"
           value={stockNo}
-          onChange={e => setStockNo(e.target.value.toUpperCase())}
+          onChange={e => setStockNo(e.target.value)}
           className="rounded bg-zinc-800 p-3"
-        />
+        >
+          <option value="">Select Vehicle</option>
+
+          {vehicles.map(vehicle => (
+            <option
+              key={vehicle.stock_no}
+              value={vehicle.stock_no}
+            >
+              {vehicle.stock_no} - {vehicle.make} {vehicle.model}
+            </option>
+          ))}
+        </select>
 
         <button
           type="button"
