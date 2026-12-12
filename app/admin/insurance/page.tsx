@@ -194,7 +194,15 @@ export default function InsurancePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function save() {
+  async function save(renewalMode = false) {
+    if (renewalMode) {
+      const confirmed = window.confirm(
+        `Renew insurance for ${stockNo}? The existing policy will be archived and replaced.`
+      );
+
+      if (!confirmed) return;
+    }
+
     setSaving(true);
     setMessage("");
 
@@ -213,6 +221,7 @@ export default function InsurancePage() {
         },
         body: JSON.stringify({
           stock_no: stockNo,
+          renewal_mode: renewalMode,
           ...form,
           flood_cover: floodCover,
           windscreen_cover: windscreenCover
@@ -225,7 +234,11 @@ export default function InsurancePage() {
         throw new Error(result.error || "Save failed.");
       }
 
-      setMessage(`Insurance saved successfully for ${stockNo}.`);
+      setMessage(
+        renewalMode
+          ? `Insurance renewed successfully for ${stockNo}. Previous policy archived.`
+          : `Insurance saved successfully for ${stockNo}.`
+      );
       await loadHistory(stockNo);
 
     } catch (error) {
@@ -349,11 +362,20 @@ export default function InsurancePage() {
 
       <button
         type="button"
-        onClick={save}
-        disabled={saving}
+        onClick={() => save(false)}
+        disabled={saving || !stockNo}
         className="mt-8 rounded bg-green-600 px-8 py-3 font-bold disabled:opacity-50"
       >
         {saving ? "Saving..." : "Save Insurance"}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => save(true)}
+        disabled={saving || !stockNo}
+        className="ml-3 mt-8 rounded bg-amber-600 px-8 py-3 font-bold disabled:opacity-50"
+      >
+        Renew Policy
       </button>
 
       <p role="status" className="mt-5 text-yellow-300">

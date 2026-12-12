@@ -128,6 +128,18 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      body.renewal_mode !== undefined &&
+      typeof body.renewal_mode !== "boolean"
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Invalid renewal mode." },
+        { status: 400 }
+      );
+    }
+
+    const renewalMode = body.renewal_mode === true;
+
     const updates: Record<string, unknown> = {
       stock_no: stockNo,
       updated_at: new Date().toISOString()
@@ -229,6 +241,86 @@ export async function POST(request: Request) {
       );
     }
 
+    const { data: existing, error: existingError } = await client
+      .from("wat_vehicle_insurance")
+      .select(`
+        id,
+        policy_number,
+        policy_start_date,
+        policy_expiry_date
+      `)
+      .eq("stock_no", stockNo)
+      .maybeSingle();
+
+    if (existingError) {
+      return NextResponse.json(
+        { success: false, error: existingError.message },
+        { status: 500 }
+      );
+    }
+
+    const identityFields = [
+      "policy_number",
+      "policy_start_date",
+      "policy_expiry_date"
+    ] as const;
+
+    const identityChanged = existing
+      ? identityFields.some(field =>
+          updates[field] !== undefined &&
+          updates[field] !== existing[field]
+        )
+      : false;
+
+    if (existing && identityChanged && !renewalMode) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Policy identity or dates changed. Use Renew Policy to confirm replacement."
+        },
+        { status: 409 }
+      );
+    }
+
+    if (renewalMode && !existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "No existing policy to renew. Use Save Insurance."
+        },
+        { status: 400 }
+      );
+    }
+
+    if (renewalMode && !identityChanged) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Renewal requires a changed policy number or coverage period."
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      renewalMode &&
+      (
+        !updates.policy_number ||
+        !updates.policy_start_date ||
+        !updates.policy_expiry_date
+      )
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Renewal requires policy number, start date and expiry date."
+        },
+        { status: 400 }
+      );
+    }
+
+    // PostgreSQL trigger archives OLD policy atomically
+    // when the current policy is updated.
     const { data, error } = await client
       .from("wat_vehicle_insurance")
       .upsert(updates, { onConflict: "stock_no" })
