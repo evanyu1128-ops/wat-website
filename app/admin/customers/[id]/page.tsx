@@ -26,6 +26,42 @@ const [clv,setClv] = useState(0);
   async function loadData() {
     const { id } = await params;
 
+ const { data: sessionData, error: sessionError } =
+ await supabase.auth.getSession();
+
+ if (sessionError || !sessionData.session?.access_token) {
+   window.location.replace("/admin/login");
+   return;
+ }
+
+ const { data: userData, error: userError } =
+ await supabase.auth.getUser();
+
+ if (userError || !userData.user) {
+   await supabase.auth.signOut();
+   window.location.replace("/admin/login");
+   return;
+ }
+
+ const { data: owner, error: ownerError } =
+ await supabase
+   .from("wat_admin_users")
+   .select("role,active")
+   .eq("user_id", userData.user.id)
+   .single();
+
+ if (
+   ownerError ||
+   owner?.role !== "OWNER" ||
+   !owner.active
+ ) {
+   console.error("CUSTOMER_360_AUTH_ERROR", ownerError);
+   await supabase.auth.signOut();
+   window.location.replace("/admin/login");
+   return;
+ }
+
+
     const customerResult =
       await supabase
         .from("customers")
@@ -100,7 +136,7 @@ const [clv,setClv] = useState(0);
     setTradeIns(tradeInResult.data ?? []);
     setNotes(notesResult.data ?? []);
     setTasks(tasksResult.data ?? []);
-    
+
     const reservedVehiclesResult =
       await supabase
         .from("vehicles_inventory")
