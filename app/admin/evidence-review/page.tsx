@@ -134,6 +134,14 @@ export default function EvidenceReviewPage() {
 
     if (
       decision === "MATCH" &&
+      data.inspection.inspection_result !== "PASS"
+    ) {
+      setMessage("Inspection must be PASS before MATCH.");
+      return;
+    }
+
+    if (
+      decision === "MATCH" &&
       CHECKS.some(([field]) => checks[field] !== true)
     ) {
       setMessage("All six checks must pass for MATCH.");
@@ -298,6 +306,20 @@ export default function EvidenceReviewPage() {
               ))}
             </div>
 
+
+            {data.inspection.inspection_result !== "PASS" && (
+              <div
+                role="alert"
+                className="mt-6 rounded border border-amber-700 bg-amber-950 p-4 text-amber-200"
+              >
+                Inspection must be PASS before MATCH can be recorded.
+                Current inspection result:
+                {" "}
+                <strong>{data.inspection.inspection_result}</strong>.
+                NEEDS_INFO and MISMATCH remain available.
+              </div>
+            )}
+
             <label className="mt-6 block">
               Review Decision
 
@@ -308,7 +330,12 @@ export default function EvidenceReviewPage() {
               >
                 <option value="NEEDS_INFO">NEEDS INFO</option>
                 <option value="MISMATCH">MISMATCH</option>
-                <option value="MATCH">MATCH</option>
+                <option
+                  value="MATCH"
+                  disabled={data.inspection.inspection_result !== "PASS"}
+                >
+                  MATCH
+                </option>
               </select>
             </label>
 

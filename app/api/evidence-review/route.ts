@@ -169,6 +169,43 @@ export async function POST(request: Request) {
       );
     }
 
+
+    // WAT_REVIEW_PHASE2_GUARD
+    // MATCH cannot be recorded for an inspection that is not PASS.
+    // The database trigger independently enforces this rule.
+
+    const { data: inspection, error: inspectionError } =
+      await client
+        .from("wat_puspakom_inspections")
+        .select("id,inspection_result,document_verified")
+        .eq("id", id)
+        .maybeSingle();
+
+    if (inspectionError) {
+      return fail("Unable to verify inspection status.", 500);
+    }
+
+    if (!inspection) {
+      return fail("Inspection not found.", 404);
+    }
+
+    if (
+      decision === "MATCH" &&
+      inspection.inspection_result !== "PASS"
+    ) {
+      return fail(
+        "MATCH is prohibited until the inspection result is PASS.",
+        409
+      );
+    }
+
+    if (inspection.document_verified === true) {
+      return fail(
+        "Already verified evidence requires a separate review process.",
+        409
+      );
+    }
+
     const { data: userData, error: userError } =
       await client.auth.getUser();
 
