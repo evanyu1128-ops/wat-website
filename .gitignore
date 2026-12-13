@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.env.local
+
+.env.local.bak.*
+
+*.bak.*
+
+# WAT local operational reports
+wat-operational-audit-*.json
