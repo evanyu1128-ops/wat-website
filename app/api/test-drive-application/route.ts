@@ -142,6 +142,24 @@ export async function POST(request: Request) {
       }
     });
 
+
+    const { data: eligible, error: eligibilityError } =
+      await trusted
+        .from("wat_public_vehicles")
+        .select("stock_no")
+        .eq("stock_no", vehicle)
+        .eq("show_vehicle", true)
+        .neq("public_status", "HIDDEN")
+        .maybeSingle();
+
+    if (eligibilityError) {
+      return fail("Unable to verify vehicle availability.", 503);
+    }
+
+    if (!eligible) {
+      return fail("Vehicle unavailable for public booking.", 404);
+    }
+
     const { data, error } = await trusted
       .from("wat_test_drive_applications")
       .insert({

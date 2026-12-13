@@ -1,3 +1,4 @@
+import TestDriveBooking from "../../../components/TestDriveBooking";
 import { PUBLIC_VEHICLE_FIELDS } from "../../../lib/public-vehicle-fields";
 import { Suspense } from "react";
 import Navbar from "../../../components/Navbar";
@@ -125,10 +126,9 @@ async function VehicleDetails({
           </div>
 
         </div>
-
-      </section>
-
-    </main>
+ <TestDriveBooking vehicleName={vehicle.stock_no} />
+ </section>
+ </main>
 
   );
 
