@@ -3,6 +3,14 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+type PublicVehicle = {
+  stock_no: string;
+  make: string;
+  model: string;
+};
+
+// WAT_PUBLIC_VEHICLE_SELECTOR_V1
+
 type FormData = {
   customerName: string;
   phone: string;
@@ -34,6 +42,11 @@ function TestDriveApplicationContent() {
 
   const [form, setForm] = useState<FormData>(INITIAL);
 
+  const [vehicles, setVehicles] = useState<PublicVehicle[]>([]);
+  const [vehiclesLoading, setVehiclesLoading] = useState(true);
+  const [vehiclesError, setVehiclesError] = useState("");
+
+
   useEffect(() => {
     const selectedVehicle =
       searchParams.get("vehicle")?.trim() ?? "";
@@ -47,6 +60,88 @@ function TestDriveApplicationContent() {
   }, [searchParams]);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
+
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPublicVehicles() {
+      setVehiclesLoading(true);
+      setVehiclesError("");
+
+      try {
+        const response = await fetch("/api/public-vehicles", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load available vehicles.");
+        }
+
+        const result: unknown = await response.json();
+
+        const records: unknown[] = Array.isArray(result)
+          ? result
+          : result &&
+            typeof result === "object" &&
+            "vehicles" in result &&
+            Array.isArray(result.vehicles)
+          ? result.vehicles
+          : [];
+
+        const approved: PublicVehicle[] = [];
+
+        for (const item of records) {
+          if (!item || typeof item !== "object") continue;
+
+          const row = item as Record<string, unknown>;
+
+          if (
+            typeof row.stock_no !== "string" ||
+            typeof row.make !== "string" ||
+            typeof row.model !== "string" ||
+            row.show_vehicle === false ||
+            row.public_status === "HIDDEN"
+          ) {
+            continue;
+          }
+
+          approved.push({
+            stock_no: row.stock_no,
+            make: row.make,
+            model: row.model
+          });
+        }
+
+        if (!cancelled) {
+          setVehicles(approved);
+
+          if (approved.length === 0) {
+            setVehiclesError(
+              "No vehicles currently available for online booking."
+            );
+          }
+        }
+
+      } catch (error) {
+        if (!cancelled) {
+          setVehiclesError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load vehicles."
+          );
+        }
+      } finally {
+        if (!cancelled) setVehiclesLoading(false);
+      }
+    }
+
+    void loadPublicVehicles();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function update(
     field: keyof FormData,
@@ -64,6 +159,11 @@ function TestDriveApplicationContent() {
     event.preventDefault();
 
     if (submitting) return;
+
+    if (!vehicles.some(vehicle => vehicle.stock_no === form.vehicle)) {
+      setMessage("Select an available public vehicle.");
+      return;
+    }
 
     setSubmitting(true);
     setMessage("");
@@ -123,7 +223,6 @@ function TestDriveApplicationContent() {
           {([
             ["customerName", "Full Name", "text"],
             ["phone", "Phone Number", "tel"],
-            ["vehicle", "Vehicle / Stock Number", "text"],
             ["preferredDate", "Preferred Date", "date"]
           ] as const).map(([field, label, type]) => (
             <label key={field} className="block">
@@ -138,6 +237,40 @@ function TestDriveApplicationContent() {
               />
             </label>
           ))}
+
+
+          <label className="block">
+            Vehicle
+
+            <select
+              required
+              value={form.vehicle}
+              disabled={vehiclesLoading || vehicles.length === 0}
+              onChange={e => update("vehicle", e.target.value)}
+              className="mt-2 w-full rounded bg-zinc-800 p-3"
+            >
+              <option value="">
+                {vehiclesLoading
+                  ? "Loading vehicles..."
+                  : "Select Vehicle"}
+              </option>
+
+              {vehicles.map(vehicle => (
+                <option
+                  key={vehicle.stock_no}
+                  value={vehicle.stock_no}
+                >
+                  {vehicle.stock_no} - {vehicle.make} {vehicle.model}
+                </option>
+              ))}
+            </select>
+
+            {vehiclesError && (
+              <span role="alert" className="mt-2 block text-sm text-red-400">
+                {vehiclesError}
+              </span>
+            )}
+          </label>
 
           <label className="block">
             Identification Type
@@ -239,7 +372,11 @@ function TestDriveApplicationContent() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={
+              submitting ||
+              vehiclesLoading ||
+              vehicles.length === 0
+            }
             className="rounded bg-green-600 px-8 py-3 font-bold disabled:opacity-50"
           >
             {submitting
