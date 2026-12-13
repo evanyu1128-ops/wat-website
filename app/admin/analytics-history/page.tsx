@@ -100,7 +100,11 @@ export default function AnalyticsHistoryPage() {
         <select
           aria-label="Reporting Year"
           value={year}
-          onChange={e => setYear(Number(e.target.value))}
+          onChange={e => {
+            setYear(Number(e.target.value));
+            setResult(null);
+            setMessage("");
+          }}
           className="rounded bg-zinc-800 p-3"
         >
           {Array.from({ length: 7 }, (_, i) =>
