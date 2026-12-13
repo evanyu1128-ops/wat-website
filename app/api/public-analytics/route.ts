@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getOwnerClient } from "../../../lib/owner-auth";
+// WAT_ANALYTICS_GEO_V2
+
 
 const EVENTS = [
   "HOME_VIEW",
@@ -19,6 +22,30 @@ function fail(message: string, status: number) {
 
 export async function POST(request: Request) {
   try {
+    // Exclude requests carrying a valid owner session.
+    // Requests without authentication remain public events.
+    const authorization = request.headers.get("authorization");
+
+    if (authorization?.startsWith("Bearer ")) {
+      const owner = await getOwnerClient(request);
+
+      if (owner) {
+        return NextResponse.json(
+          {
+            success: true,
+            recorded: false,
+            reason: "OWNER_EXCLUDED"
+          },
+          {
+            headers: { "Cache-Control": "no-store" }
+          }
+        );
+      }
+
+      // Never silently treat an invalid bearer token as anonymous.
+      return fail("Invalid analytics session.", 401);
+    }
+
     const raw = await request.text();
 
     if (Buffer.byteLength(raw, "utf8") > 1024) {
@@ -87,6 +114,50 @@ export async function POST(request: Request) {
       }
     }
 
+
+    // Trust geolocation headers only when deployed on Vercel.
+    // Never trust client-supplied location fields in the JSON body.
+    const deployedOnVercel = process.env.VERCEL === "1";
+
+    const country = deployedOnVercel
+      ? request.headers.get("x-vercel-ip-country")
+      : null;
+
+    const region = deployedOnVercel
+      ? request.headers.get("x-vercel-ip-country-region")
+      : null;
+
+    const rawCity = deployedOnVercel
+      ? request.headers.get("x-vercel-ip-city")
+      : null;
+
+    let city: string | null = null;
+
+    if (rawCity) {
+      try {
+        city = decodeURIComponent(rawCity)
+          .normalize("NFKC")
+          .slice(0, 100);
+      } catch {
+        city = null;
+      }
+    }
+
+    const countryCode =
+      country && /^[A-Z]{2}$/.test(country)
+        ? country
+        : null;
+
+    const regionCode =
+      region && /^[A-Za-z0-9-]{1,20}$/.test(region)
+        ? region
+        : null;
+
+    const safeCity =
+      city && /^[\p{L}\p{N} .,'-]{1,100}$/u.test(city)
+        ? city
+        : null;
+
     const { error } = await trusted
       .from("wat_public_analytics")
       .insert({
@@ -95,7 +166,13 @@ export async function POST(request: Request) {
           eventType === "VEHICLE_VIEW"
             ? stockNo
             : null,
-        language
+        language,
+        country_code: countryCode,
+        region_code: regionCode,
+        city: safeCity,
+        location_source: deployedOnVercel
+          ? "VERCEL_GEO"
+          : "UNKNOWN"
       });
 
     if (error) {

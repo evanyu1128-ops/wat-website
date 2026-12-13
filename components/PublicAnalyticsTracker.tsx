@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+import { supabase } from "../lib/supabase";
+// WAT_ANALYTICS_OWNER_EXCLUSION_V2
+
 
 type EventType =
   | "HOME_VIEW"
@@ -41,6 +44,33 @@ export default function PublicAnalyticsTracker({
 
     const controller = new AbortController();
 
+    async function recordPublicVisit() {
+      // Include the authenticated session when available.
+      // The server independently checks whether it belongs to an owner.
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+
+      await fetch("/api/public-analytics", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          event_type: eventType,
+          stock_no: stockNo ?? "",
+          language: lang
+        }),
+        signal: controller.signal,
+        cache: "no-store"
+      });
+    }
+
+    void recordPublicVisit().catch(() => {
+      // Analytics must not interrupt public browsing.
+    });
+
+    /*
     void fetch("/api/public-analytics", {
       method: "POST",
       headers: {
@@ -57,6 +87,7 @@ export default function PublicAnalyticsTracker({
       // Analytics must never interrupt the customer journey.
     });
 
+    */
     return () => controller.abort();
   }, [eventType, stockNo, lang]);
 

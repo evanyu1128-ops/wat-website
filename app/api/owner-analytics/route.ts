@@ -22,7 +22,7 @@ export async function GET(request: Request) {
 
   const { data, error } = await client
     .from("wat_public_analytics")
-    .select("event_type,stock_no,language,occurred_at")
+    .select("event_type,stock_no,language,occurred_at,country_code,region_code,city")
     .gte("occurred_at", since)
     .order("occurred_at", { ascending: false })
     .limit(10000);
@@ -49,7 +49,36 @@ export async function GET(request: Request) {
 
   const vehicleCounts = new Map<string, number>();
 
+  // WAT_ANALYTICS_GEO_REPORT_V2
+  const locationCounts = new Map<string, {
+    country_code: string;
+    region_code: string;
+    city: string;
+    views: number;
+  }>();
+
+
   for (const row of rows) {
+    const country = row.country_code ?? "UNKNOWN";
+    const region = row.region_code ?? "UNKNOWN";
+    const city = row.city ?? "UNKNOWN";
+
+    const locationKey = JSON.stringify([country, region, city]);
+
+    const location = locationCounts.get(locationKey);
+
+    if (location) {
+      location.views += 1;
+    } else {
+      locationCounts.set(locationKey, {
+        country_code: country,
+        region_code: region,
+        city,
+        views: 1
+      });
+    }
+
+
     if (row.event_type === "HOME_VIEW") {
       summary.home_views++;
     }
@@ -83,6 +112,9 @@ export async function GET(request: Request) {
     }))
     .sort((a, b) => b.views - a.views);
 
+  const locations = Array.from(locationCounts.values())
+    .sort((a, b) => b.views - a.views);
+
   return NextResponse.json(
     {
       success: true,
@@ -90,7 +122,8 @@ export async function GET(request: Request) {
       events_included: rows.length,
       truncated: rows.length === 10000,
       summary,
-      vehicles
+      vehicles,
+      locations
     },
     {
       headers: { "Cache-Control": "no-store" }
