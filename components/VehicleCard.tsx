@@ -1,5 +1,5 @@
 "use client";
-
+import PublicVehicleThumbnail from "./PublicVehicleThumbnail";
 import Link from "next/link";
 import Image from "next/image";
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
@@ -47,12 +47,12 @@ export default function VehicleCard({
 
       <div className="relative h-64">
 
-        <Image
-          src={image}
-          alt={title}
-          fill
-          className="object-cover"
-        />
+        <PublicVehicleThumbnail
+  stockNo={slug}
+  fallback={image}
+  alt={title}
+  className="object-cover"
+/>
 
         <div
           className={`absolute right-4 top-4 rounded-full px-3 py-1 text-sm font-bold text-white ${badgeColor}`}

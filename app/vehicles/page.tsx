@@ -77,7 +77,7 @@ export default function VehiclesPage() {
                 ? "Available"
                 : "Hidden"
               }
-              image="/hero.jpg"
+              image={vehicle.hero_image || "/hero.jpg"}
               status={
                 vehicle.public_status
               }
