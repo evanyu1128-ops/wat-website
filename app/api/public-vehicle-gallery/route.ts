@@ -101,8 +101,20 @@ export async function GET(request: Request) {
       .data.publicUrl
   }));
 
+  // WAT_GALLERY_PRIMARY_RESPONSE_V6
+  // Only approved visible images are included.
+  const primaryImage =
+    images.find(image => image.is_primary) ??
+    images[0] ??
+    null;
+
   return NextResponse.json(
-    { success: true, images },
+    {
+      success: true,
+      images,
+      primary_image_url: primaryImage?.image_url ?? null,
+      primary_image_id: primaryImage?.id ?? null
+    },
     {
       headers: {
         "Cache-Control": "no-store"
