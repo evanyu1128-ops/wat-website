@@ -1,10 +1,16 @@
+"use client";
+
+import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+import { customerText } from "../lib/public-customer-translations";
+// WAT_CUSTOMER_I18N_V3
 export default function DealerContact() {
+  const { lang } = usePublicLanguage();
+  const text = customerText(lang);
+
   return (
     <section className="bg-zinc-950 px-10 py-20 text-white">
       <div className="mx-auto max-w-4xl rounded-2xl bg-zinc-900 p-10">
-        <h2 className="mb-6 text-4xl font-bold">
-          Dealer Information
-        </h2>
+        <h2 className="mb-6 text-4xl font-bold">{text.dealerInformation}</h2>
 
         <div className="grid gap-4">
           <p>
@@ -32,8 +38,7 @@ export default function DealerContact() {
           </p>
 
           <p>
-            <strong>Experience:</strong> Over 40 years in the automotive industry
-          </p>
+            <strong>Experience:</strong>{text.experienceValue}</p>
         </div>
       </div>
     </section>

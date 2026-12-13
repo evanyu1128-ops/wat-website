@@ -1,10 +1,12 @@
 "use client";
-
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
-
+import { customerText } from "../lib/public-customer-translations";
 export default function DealerProfile() {
-
   const { lang } = usePublicLanguage();
+  const text = customerText(lang);
+
+
+
 
   return (
     <section className="bg-zinc-950 px-10 py-20 text-white">

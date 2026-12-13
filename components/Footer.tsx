@@ -1,4 +1,12 @@
+"use client";
+
+import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+import { customerText } from "../lib/public-customer-translations";
+// WAT_CUSTOMER_I18N_V3
 export default function Footer() {
+  const { lang } = usePublicLanguage();
+  const text = customerText(lang);
+
   return (
     <footer className="border-t border-zinc-800 bg-zinc-950 py-12 text-center text-zinc-400">
       <div className="mx-auto max-w-6xl">

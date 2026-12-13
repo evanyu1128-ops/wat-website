@@ -1,8 +1,15 @@
 "use client";
 
+import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+import { customerText } from "../lib/public-customer-translations";
+// WAT_CUSTOMER_I18N_V3
+
 import { useState } from "react";
 
 export default function EnquiryForm() {
+  const { lang } = usePublicLanguage();
+  const text = customerText(lang);
+
   const [name,setName] = useState("");
   const [email,setEmail] = useState("");
   const [phone,setPhone] = useState("");
@@ -28,9 +35,7 @@ ${message}`
   return (
     <section className="bg-black px-10 py-20 text-white">
       <div className="mx-auto max-w-4xl">
-        <h2 className="mb-8 text-5xl font-bold">
-          Contact Us
-        </h2>
+        <h2 className="mb-8 text-5xl font-bold">{text.contactUs}</h2>
 
         <div className="grid gap-4">
           <input
@@ -77,9 +82,7 @@ ${message}`
             <button
               disabled
               className="cursor-not-allowed rounded-xl bg-zinc-700 px-6 py-4 text-center font-bold text-white"
-            >
-              Enter Name & Phone Number
-            </button>
+            >{text.enterRequired}</button>
           )}
         </div>
       </div>

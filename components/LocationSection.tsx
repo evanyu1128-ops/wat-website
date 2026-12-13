@@ -1,19 +1,23 @@
+"use client";
+
+import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+import { customerText } from "../lib/public-customer-translations";
+// WAT_CUSTOMER_I18N_V3
 export default function LocationSection() {
+  const { lang } = usePublicLanguage();
+  const text = customerText(lang);
+
   return (
     <section className="bg-black px-10 py-20 text-white">
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-8 text-5xl font-bold">
-          Visit Wangsa Auto Trading
-        </h2>
+        <h2 className="mb-8 text-5xl font-bold">{text.visitUs}</h2>
 
         <div className="grid gap-8 md:grid-cols-2">
           <div className="rounded-2xl bg-zinc-900 p-8">
-            <h3 className="mb-4 text-2xl font-bold">
-              Business Hours
-            </h3>
+            <h3 className="mb-4 text-2xl font-bold">{text.businessHours}</h3>
 
-            <p>Monday - Saturday: 9:00 AM - 6:00 PM</p>
-            <p>Sunday: By Appointment</p>
+            <p>{text.weekdays}</p>
+            <p>{text.sunday}</p>
 
             <div className="mt-6">
               <p>
