@@ -83,7 +83,14 @@ export async function GET(request: Request) {
     );
   }
 
-  const images = (data ?? []).map(item => ({
+  const images = (data ?? [])
+    .filter(item =>
+      item.storage_path.startsWith(`${stockNo}/`) &&
+      /^[A-Z0-9_-]{1,40}\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/i.test(
+        item.storage_path
+      )
+    )
+    .map(item => ({
     id: item.id,
     image_type: item.image_category,
     sort_order: item.sort_order,

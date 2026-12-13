@@ -208,6 +208,64 @@ export default function VehicleGalleryAdminPage() {
     }
   }
 
+
+  // WAT_GALLERY_PUBLICATION_V5
+  async function togglePublication(image: GalleryImage) {
+    if (!image.is_visible) {
+
+      if (!image.storage_path.startsWith(`${stockNo}/`)) {
+        setMessage(
+          "Cannot publish: image storage folder does not match vehicle."
+        );
+        return;
+      }
+
+      const { data: vehicle, error } = await supabase
+        .from("wat_public_vehicles")
+        .select("stock_no,show_vehicle,public_status")
+        .eq("stock_no", stockNo)
+        .maybeSingle();
+
+      if (
+        error ||
+        !vehicle ||
+        vehicle.show_vehicle !== true ||
+        vehicle.public_status === "HIDDEN"
+      ) {
+        setMessage(
+          "Vehicle is not eligible for public image publication."
+        );
+        return;
+      }
+
+      if (!window.confirm(
+        `Publish this photo for ${stockNo}? ` +
+        "The image URL will be publicly accessible."
+      )) {
+        return;
+      }
+
+    } else {
+
+      if (!window.confirm(
+        `Hide this image from the ${stockNo} gallery?`
+      )) {
+        return;
+      }
+
+      if (image.is_primary) {
+        setMessage(
+          "Choose another primary image before hiding this image."
+        );
+        return;
+      }
+    }
+
+    await updateImage(image, {
+      is_visible: !image.is_visible
+    });
+  }
+
   async function updateImage(
     image: GalleryImage,
     changes: Record<string, unknown>
@@ -508,11 +566,7 @@ export default function VehicleGalleryAdminPage() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() =>
-                  updateImage(image, {
-                    is_visible: !image.is_visible
-                  })
-                }
+                onClick={() => togglePublication(image)}
                 className="rounded bg-blue-600 px-3 py-2"
               >
                 Toggle Visibility
