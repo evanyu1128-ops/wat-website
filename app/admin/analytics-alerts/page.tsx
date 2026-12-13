@@ -96,20 +96,61 @@ export default function AnalyticsAlertsPage() {
   }
 
 
+  // WAT_MONITORING_VISIBILITY_V2
   useEffect(() => {
     mounted.current = true;
 
-    void load();
+    let timer: number | null = null;
 
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void load();
+    function stopPolling() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
       }
-    }, 60000);
+    }
+
+    function startPolling() {
+      stopPolling();
+
+      if (document.visibilityState !== "visible") {
+        return;
+      }
+
+      void load();
+
+      timer = window.setInterval(() => {
+        if (
+          document.visibilityState === "visible" &&
+          !requestInProgress.current
+        ) {
+          void load();
+        }
+      }, 60000);
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "hidden") {
+        stopPolling();
+      } else {
+        startPolling();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    startPolling();
 
     return () => {
       mounted.current = false;
-      window.clearInterval(timer);
+      stopPolling();
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
     };
   }, []);
 
@@ -138,7 +179,8 @@ export default function AnalyticsAlertsPage() {
 
       <p className="mb-6 text-zinc-400">
         Owner-only monitoring of monthly aggregation.
-        Alerts are displayed here when checked.
+        Monitoring refreshes every 60 seconds while this page is visible.
+        Refresh pauses when the browser tab is hidden.
         Email notifications are not enabled.
       </p>
 
