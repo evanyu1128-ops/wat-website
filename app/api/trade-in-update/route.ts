@@ -1,82 +1,99 @@
-import { getOwnerClient } from "../../../lib/owner-auth";
 import { NextResponse } from "next/server";
+import { getOwnerClient } from "../../../lib/owner-auth";
+import {
+  TRADE_STATUSES,
+  validId,
+  optionalAmount,
+  optionalText,
+  optionalDate
+} from "../../../lib/owner-application-validation";
+
+function fail(message: string, status: number) {
+  return NextResponse.json(
+    { success: false, error: message },
+    {
+      status,
+      headers: { "Cache-Control": "no-store" }
+    }
+  );
+}
 
 export async function POST(request: Request) {
- const supabase = await getOwnerClient(request);
+  const client = await getOwnerClient(request);
 
- if (!supabase) {
-   return NextResponse.json(
-     {
-       success: false,
-       error: "Owner authorization required."
-     },
-     {
-       status: 401,
-       headers: {
-         "Cache-Control": "no-store"
-       }
-     }
-   );
- }
+  if (!client) {
+    return fail("Owner authorization required.", 401);
+  }
 
-  const body = await request.json();
+  try {
+    const raw = await request.text();
 
-  const existingActivity =
-    await supabase
-      .from("activities")
-      .select("id")
-      .eq(
-        "description",
-        body.customer_name +
-        " -> " +
-        body.status +
-        (
-          body.offer_amount
-            ? " RM" + body.offer_amount
-            : ""
-        )
-      )
-      .limit(1);
+    if (Buffer.byteLength(raw, "utf8") > 8192) {
+      return fail("Request too large.", 413);
+    }
 
-  const { error } = await supabase
-    .from("trade_ins")
-    .update({
+    const body = JSON.parse(raw);
+
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return fail("Invalid request.", 400);
+    }
+
+    if (!validId(body.id)) {
+      return fail("Invalid trade-in ID.", 400);
+    }
+
+    if (!TRADE_STATUSES.includes(body.status)) {
+      return fail("Invalid trade-in status.", 400);
+    }
+
+    const updates = {
       status: body.status,
-      offer_amount: body.offer_amount,
-      notes: body.notes,
-      follow_up_date: body.follow_up_date,
-    })
-    .eq("id", body.id);
+      offer_amount: optionalAmount(body.offer_amount),
+      follow_up_date: optionalDate(body.follow_up_date),
+      notes: optionalText(body.notes, 5000)
+    };
 
-  if (
-    !existingActivity.data ||
-    existingActivity.data.length === 0
-  ) {
-    await supabase
-      .from("activities")
-      .insert([
-        {
-          activity_type:"TRADE_IN",
-          description:
-            body.customer_name +
-            " -> " +
-            body.status +
-            (
-              body.offer_amount
-                ? " RM" + body.offer_amount
-                : ""
-            ),
-        },
-      ]);
+    const { data, error } = await client
+      .from("trade_ins")
+      .update(updates)
+      .eq("id", body.id)
+      .select(
+        "id,status,offer_amount,follow_up_date,notes"
+      )
+      .maybeSingle();
+
+    if (error) {
+      console.error("TRADE_IN_UPDATE_ERROR", error.code);
+      return fail("Unable to update trade-in.", 500);
+    }
+
+    if (!data) {
+      return fail("Trade-in application not found.", 404);
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        application: data
+      },
+      {
+        headers: { "Cache-Control": "no-store" }
+      }
+    );
+
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return fail("Invalid JSON.", 400);
+    }
+
+    if (error instanceof Error) {
+      return fail(error.message, 400);
+    }
+
+    return fail("Invalid trade-in update.", 400);
   }
-
-  if (error) {
-    return NextResponse.json(error,{
-      status:500,
-    });
-  }
-
-  return NextResponse.json({
-    success:true,
-  });
 }
