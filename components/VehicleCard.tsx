@@ -43,16 +43,7 @@ export default function VehicleCard({
       ? "bg-yellow-500"
       : "bg-red-600";
 
-  const translatedStatus =
-    lang === "ms"
-      ? status === "Available"
-        ? "Tersedia"
-        : status === "Reserved"
-        ? "Ditempah"
-        : status === "Sold"
-        ? "Dijual"
-        : status
-      : status;
+  const translatedStatus = publicVehicleStatus(status, lang);
 
   return (
     <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:scale-[1.02] hover:bg-zinc-800">
@@ -81,7 +72,7 @@ export default function VehicleCard({
         </h3>
 
         <p className="mb-4 text-3xl font-bold">
-          {price}
+          {price === "Contact For Best Offer" ? text.contactOffer : price}
         </p>
 
         <div className="text-zinc-400">

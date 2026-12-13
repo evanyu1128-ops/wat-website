@@ -2,6 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { usePublicLanguage } from "../components/PublicLanguageProvider";
+import { publicPageText } from "../../lib/public-translations";
 
 type PublicVehicle = {
   stock_no: string;
@@ -38,6 +40,9 @@ const INITIAL: FormData = {
 };
 
 function TestDriveApplicationContent() {
+  const { lang } = usePublicLanguage();
+  const text = publicPageText(lang);
+
   const searchParams = useSearchParams();
 
   const [form, setForm] = useState<FormData>(INITIAL);
@@ -161,7 +166,7 @@ function TestDriveApplicationContent() {
     if (submitting) return;
 
     if (!vehicles.some(vehicle => vehicle.stock_no === form.vehicle)) {
-      setMessage("Select an available public vehicle.");
+      setMessage(text.selectAvailable);
       return;
     }
 
@@ -189,21 +194,21 @@ function TestDriveApplicationContent() {
 
       if (!response.ok || !result.success) {
         throw new Error(
-          result.error || "Submission failed."
+          result.error || text.submissionFailed
         );
       }
 
       setForm(INITIAL);
 
       setMessage(
-        `Application submitted successfully. Reference: ${result.application_id}`
+        `${text.applicationSubmitted} ${result.application_id}`
       );
 
     } catch (error) {
       setMessage(
         error instanceof Error
           ? error.message
-          : "Unable to submit application."
+          : text.unableSubmit
       );
     } finally {
       setSubmitting(false);
@@ -214,14 +219,11 @@ function TestDriveApplicationContent() {
     <main className="min-h-screen bg-black p-6 text-white md:p-10">
       <div className="mx-auto max-w-3xl">
         <h1 className="mb-4 text-4xl font-bold">
-          Book a Test Drive
+          {text.bookDrive}
         </h1>
 
         <p className="mb-8 text-zinc-400">
-          Malaysian identity and driving licence details
-          are validated before submission.
-          Only the final four characters of each identification
-          number are retained.
+          {text.identityNotice}
         </p>
 
         <form onSubmit={submit} className="space-y-5">
@@ -245,9 +247,9 @@ function TestDriveApplicationContent() {
 
 
           {([
-            ["customerName", "Full Name", "text"],
-            ["phone", "Phone Number", "tel"],
-            ["preferredDate", "Preferred Date", "date"]
+            ["customerName", text.fullName, "text"],
+            ["phone", text.phone, "tel"],
+            ["preferredDate", text.preferredDate, "date"]
           ] as const).map(([field, label, type]) => (
             <label key={field} className="block">
               {label}
@@ -275,8 +277,8 @@ function TestDriveApplicationContent() {
             >
               <option value="">
                 {vehiclesLoading
-                  ? "Loading vehicles..."
-                  : "Select Vehicle"}
+                  ? text.loadingVehicles
+                  : text.selectVehicle}
               </option>
 
               {vehicles.map(vehicle => (
@@ -297,7 +299,7 @@ function TestDriveApplicationContent() {
           </label>
 
           <label className="block">
-            Identification Type
+            {text.identityType}
 
             <select
               value={form.identity_type}
@@ -313,8 +315,8 @@ function TestDriveApplicationContent() {
 
           <label className="block">
             {form.identity_type === "MYKAD"
-              ? "MyKad Number"
-              : "Passport Number"}
+              ? text.mykadNumber
+              : text.passportNumber}
 
             <input
               required
@@ -328,7 +330,7 @@ function TestDriveApplicationContent() {
           </label>
 
           <label className="block">
-            Driving Licence Number
+            {text.licenceNumber}
 
             <input
               required
@@ -342,7 +344,7 @@ function TestDriveApplicationContent() {
           </label>
 
           <label className="block">
-            Driving Licence Class
+            {text.licenceClass}
 
             <select
               value={form.licence_class}
@@ -360,7 +362,7 @@ function TestDriveApplicationContent() {
           </label>
 
           <label className="block">
-            Driving Licence Expiry
+            {text.licenceExpiry}
 
             <input
               required
@@ -385,12 +387,7 @@ function TestDriveApplicationContent() {
             />
 
             <span>
-              I consent to Wangsa Auto Trading processing
-              my submitted information to arrange and assess
-              this test-drive request.
-              I understand that my identification details
-              will be checked for format only, not independently
-              verified against government records.
+              {text.consent}
             </span>
           </label>
 
@@ -404,8 +401,8 @@ function TestDriveApplicationContent() {
             className="rounded bg-green-600 px-8 py-3 font-bold disabled:opacity-50"
           >
             {submitting
-              ? "Submitting..."
-              : "Submit Test Drive Application"}
+              ? text.submitting
+              : text.submitDrive}
           </button>
         </form>
 

@@ -1,3 +1,4 @@
+import PublicVehicleDetailsContent from "../../../components/PublicVehicleDetailsContent";
 import TestDriveBooking from "../../../components/TestDriveBooking";
 import { PUBLIC_VEHICLE_FIELDS } from "../../../lib/public-vehicle-fields";
 import { Suspense } from "react";
@@ -63,70 +64,7 @@ async function VehicleDetails({
           }
         />
 
-        <h1 className="text-5xl font-bold">
-          {vehicle.make} {vehicle.model}
-        </h1>
-
-        <div className="mt-2 text-zinc-400">
-          {vehicle.variant || ""}
-        </div>
-
-        <div className="mt-4 text-4xl font-bold">
-          {price}
-        </div>
-
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-
-          <div className="rounded bg-zinc-900 p-4">
-            Stock No: {vehicle.stock_no}
-          </div>
-
-
-
-          <div className="rounded bg-zinc-900 p-4">
-            Plate: {vehicle.plate_no || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Year: {vehicle.year}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Engine: {vehicle.engine_cc || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Transmission:
-            {" "}
-            {vehicle.transmission || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Fuel:
-            {" "}
-            {vehicle.fuel_type || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Insurance:
-            {" "}
-            {vehicle.insurance_company || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            Road Tax:
-            {" "}
-            {vehicle.roadtax_expiry || "N/A"}
-          </div>
-
-          <div className="rounded bg-zinc-900 p-4">
-            PUSPAKOM:
-            {" "}
-            {vehicle.puspakom_result || "N/A"}
-          </div>
-
-        </div>
- <TestDriveBooking vehicleName={vehicle.stock_no} />
+        <PublicVehicleDetailsContent vehicle={vehicle} />
  </section>
  </main>
 
