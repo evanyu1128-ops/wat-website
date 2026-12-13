@@ -1,17 +1,22 @@
 "use client";
+
+import Link from "next/link";
+import PublicVehicleThumbnail from "./PublicVehicleThumbnail";
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
-
-
 import {
   publicText,
   publicVehicleStatus
 } from "../lib/public-translations";
-// WAT_PUBLIC_CARD_I18N_V1
 
-import PublicVehicleThumbnail from "./PublicVehicleThumbnail";
-import Link from "next/link";
-import Image from "next/image";
-
+type Props = {
+  title: string;
+  price: string;
+  year: number | string | null;
+  mileage: string;
+  image: string;
+  slug: string;
+  status: string;
+};
 
 export default function VehicleCard({
   title,
@@ -20,86 +25,73 @@ export default function VehicleCard({
   mileage,
   image,
   slug,
-  status,
-}: {
-  title: string;
-  price: string;
-  year: string;
-  mileage: string;
-  image: string;
-  slug: string;
-  status: string;
-}) {
+  status
+}: Props) {
   const { lang } = usePublicLanguage();
   const text = publicText(lang);
 
-
-
+  const normalizedStatus = (status || "").toUpperCase();
 
   const badgeColor =
-    status === "Available"
+    normalizedStatus === "AVAILABLE"
       ? "bg-green-600"
-      : status === "Reserved"
-      ? "bg-yellow-500"
+      : normalizedStatus === "RESERVED"
+      ? "bg-amber-500"
       : "bg-red-600";
 
-  const translatedStatus = publicVehicleStatus(status, lang);
+  const displayPrice =
+    price === "Contact For Best Offer"
+      ? text.contactOffer
+      : price;
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-zinc-900 transition hover:scale-[1.02] hover:bg-zinc-800">
+    <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-zinc-900 transition-colors hover:bg-zinc-800">
 
-      <div className="relative h-64">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-zinc-800">
 
         <PublicVehicleThumbnail
-  stockNo={slug}
-  fallback={image}
-  alt={title}
-  className="object-cover"
-/>
+          stockNo={slug}
+          fallback={image || "/hero.jpg"}
+          alt={title}
+          className="h-full w-full object-cover"
+        />
 
-        <div
-          className={`absolute right-4 top-4 rounded-full px-3 py-1 text-sm font-bold text-white ${badgeColor}`}
-        >
-          {translatedStatus}
-        </div>
-
+        {normalizedStatus && (
+          <span
+            className={`absolute right-3 top-3 z-10 max-w-[85%] rounded-full px-3 py-1 text-center text-xs font-bold text-white ${badgeColor}`}
+          >
+            {publicVehicleStatus(status, lang)}
+          </span>
+        )}
       </div>
 
-      <div className="p-6">
+      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
 
-        <h3 className="mb-2 text-2xl font-bold">
+        <h3 className="mb-2 break-words text-xl font-bold sm:text-2xl">
           {title}
         </h3>
 
-        <p className="mb-4 text-3xl font-bold">
-          {price === "Contact For Best Offer" ? text.contactOffer : price}
+        <p className="mb-4 break-words text-xl font-bold sm:text-2xl">
+          {displayPrice}
         </p>
 
-        <div className="text-zinc-400">
+        <div className="space-y-1 text-sm text-zinc-400">
           <p>
-            {lang === "ms" ? "Tahun" : "Year"}:
-            {" "}
-            {year}
+            {text.year}: {year ?? text.notAvailable}
           </p>
 
           <p>
-            {lang === "ms" ? "Perbatuan" : "Mileage"}:
-            {" "}
-            {mileage}
+            {text.mileage}: {mileage || text.notAvailable}
           </p>
         </div>
 
         <Link
-          href={`/vehicles/${slug}`}
-          className="mt-6 block w-full rounded-lg bg-white px-4 py-3 text-center font-semibold text-black"
+          href={`/vehicles/${encodeURIComponent(slug)}`}
+          className="mt-auto block w-full rounded-lg bg-white px-4 py-3 pt-3 text-center font-semibold text-black"
         >
-          {lang === "ms"
-            ? "Lihat Butiran"
-            : "View Details"}
+          {text.viewDetails}
         </Link>
-
       </div>
-
-    </div>
+    </article>
   );
 }

@@ -50,7 +50,7 @@ export default function VehiclesPage() {
       <section className="px-10 py-16">
 
         <h1 className="mb-4 text-6xl font-bold">
-          Vehicle Inventory
+          {text.vehicleInventory}
         </h1>
 
         <p className="mb-8 text-zinc-400">

@@ -57,7 +57,7 @@ export default function PublicVehicleThumbnail({
     <img
       src={src}
       alt={alt}
-      className={className}
+      className={`block h-full w-full object-cover ${className}`}
       loading="lazy"
       onError={() => setSrc(fallback)}
     />
