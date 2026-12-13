@@ -1,4 +1,5 @@
 "use client";
+import PublicAnalyticsTracker from "./PublicAnalyticsTracker";
 
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
 import { publicPageText, publicText } from "../lib/public-translations";
@@ -44,6 +45,7 @@ export default function PublicVehicleDetailsContent({
 
   return (
     <>
+      <PublicAnalyticsTracker eventType="VEHICLE_VIEW" stockNo={vehicle.stock_no} />
       <h1 className="text-5xl font-bold">
         {vehicle.make} {vehicle.model}
       </h1>

@@ -1,4 +1,5 @@
 "use client";
+import PublicAnalyticsTracker from "../components/PublicAnalyticsTracker";
 
 import { useEffect,useState } from "react";
 
@@ -47,6 +48,7 @@ function HomeContent() {
   return (
 
     <main className="min-h-screen bg-black text-white">
+      <PublicAnalyticsTracker eventType="HOME_VIEW" />
 
       <Navbar />
 

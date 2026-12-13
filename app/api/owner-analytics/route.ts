@@ -1,0 +1,99 @@
+import { connection, NextResponse } from "next/server";
+import { getOwnerClient } from "../../../lib/owner-auth";
+
+export async function GET(request: Request) {
+  await connection();
+
+  const client = await getOwnerClient(request);
+
+  if (!client) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Owner authorization required."
+      },
+      { status: 401 }
+    );
+  }
+
+  const since = new Date(
+    Date.now() - 30 * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  const { data, error } = await client
+    .from("wat_public_analytics")
+    .select("event_type,stock_no,language,occurred_at")
+    .gte("occurred_at", since)
+    .order("occurred_at", { ascending: false })
+    .limit(10000);
+
+  if (error) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Unable to load analytics."
+      },
+      { status: 500 }
+    );
+  }
+
+  const rows = data ?? [];
+
+  const summary = {
+    home_views: 0,
+    inventory_views: 0,
+    vehicle_views: 0,
+    english_events: 0,
+    malay_events: 0
+  };
+
+  const vehicleCounts = new Map<string, number>();
+
+  for (const row of rows) {
+    if (row.event_type === "HOME_VIEW") {
+      summary.home_views++;
+    }
+
+    if (row.event_type === "INVENTORY_VIEW") {
+      summary.inventory_views++;
+    }
+
+    if (row.event_type === "VEHICLE_VIEW") {
+      summary.vehicle_views++;
+
+      if (row.stock_no) {
+        vehicleCounts.set(
+          row.stock_no,
+          (vehicleCounts.get(row.stock_no) ?? 0) + 1
+        );
+      }
+    }
+
+    if (row.language === "ms") {
+      summary.malay_events++;
+    } else {
+      summary.english_events++;
+    }
+  }
+
+  const vehicles = Array.from(vehicleCounts.entries())
+    .map(([stock_no, views]) => ({
+      stock_no,
+      views
+    }))
+    .sort((a, b) => b.views - a.views);
+
+  return NextResponse.json(
+    {
+      success: true,
+      period_days: 30,
+      events_included: rows.length,
+      truncated: rows.length === 10000,
+      summary,
+      vehicles
+    },
+    {
+      headers: { "Cache-Control": "no-store" }
+    }
+  );
+}

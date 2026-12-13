@@ -1,4 +1,5 @@
 "use client";
+import PublicAnalyticsTracker from "../../components/PublicAnalyticsTracker";
 
 import { useEffect,useState } from "react";
 
@@ -44,6 +45,7 @@ export default function VehiclesPage() {
   return (
 
     <main className="min-h-screen bg-black text-white">
+      <PublicAnalyticsTracker eventType="INVENTORY_VIEW" />
 
       <Navbar />
 
