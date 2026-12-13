@@ -121,7 +121,8 @@ export default function AnalyticsRotationPage() {
 
       <p className="mb-6 text-zinc-400">
         Aggregates completed months older than 12 months.
-        Every run verifies source and summary totals.
+        Repeated runs return the existing verified result when totals match.
+        Source and summary totals are reconciled before acceptance.
         Automatic deletion remains disabled.
       </p>
 
