@@ -1,5 +1,12 @@
 import { connection, NextResponse } from "next/server";
 import { getOwnerClient } from "../../../lib/owner-auth";
+import {
+  malaysiaState,
+  analyticsCity
+} from "../../../lib/malaysia-analytics-geography";
+
+// WAT_MALAYSIA_GEO_DASHBOARD_V3
+
 
 export async function GET(request: Request) {
   await connection();
@@ -115,6 +122,94 @@ export async function GET(request: Request) {
   const locations = Array.from(locationCounts.values())
     .sort((a, b) => b.views - a.views);
 
+  const stateCounts = new Map<string, number>();
+  const cityCounts = new Map<string, number>();
+  const vehicleLocationCounts = new Map<string, number>();
+
+  let malaysiaEvents = 0;
+  let internationalEvents = 0;
+  let unknownLocationEvents = 0;
+
+  for (const row of rows) {
+    const country = row.country_code;
+
+    if (country === "MY") {
+      malaysiaEvents++;
+
+      const state = malaysiaState(
+        country,
+        row.region_code
+      );
+
+      stateCounts.set(
+        state,
+        (stateCounts.get(state) ?? 0) + 1
+      );
+
+      const city = analyticsCity(row.city);
+      const cityKey = JSON.stringify([state, city]);
+
+      cityCounts.set(
+        cityKey,
+        (cityCounts.get(cityKey) ?? 0) + 1
+      );
+
+      if (
+        row.event_type === "VEHICLE_VIEW" &&
+        row.stock_no
+      ) {
+        const key = JSON.stringify([
+          row.stock_no,
+          state,
+          city
+        ]);
+
+        vehicleLocationCounts.set(
+          key,
+          (vehicleLocationCounts.get(key) ?? 0) + 1
+        );
+      }
+
+    } else if (country) {
+      internationalEvents++;
+    } else {
+      unknownLocationEvents++;
+    }
+  }
+
+  const states = Array.from(stateCounts.entries())
+    .map(([state, views]) => ({
+      state,
+      views
+    }))
+    .sort((a, b) => b.views - a.views);
+
+  const cities = Array.from(cityCounts.entries())
+    .map(([key, views]) => {
+      const [state, city] = JSON.parse(key) as string[];
+
+      return { state, city, views };
+    })
+    .sort((a, b) => b.views - a.views);
+
+  const vehicle_locations = Array.from(
+    vehicleLocationCounts.entries()
+  )
+    .map(([key, views]) => {
+      const [stock_no, state, city] =
+        JSON.parse(key) as string[];
+
+      return { stock_no, state, city, views };
+    })
+    .sort((a, b) => b.views - a.views);
+
+  const geography_summary = {
+    malaysia_events: malaysiaEvents,
+    international_events: internationalEvents,
+    unknown_location_events: unknownLocationEvents
+  };
+
+
   return NextResponse.json(
     {
       success: true,
@@ -123,7 +218,11 @@ export async function GET(request: Request) {
       truncated: rows.length === 10000,
       summary,
       vehicles,
-      locations
+      locations,
+      geography_summary,
+      states,
+      cities,
+      vehicle_locations
     },
     {
       headers: { "Cache-Control": "no-store" }

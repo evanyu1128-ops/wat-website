@@ -3,8 +3,6 @@
 import { useEffect } from "react";
 import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
 import { supabase } from "../lib/supabase";
-// WAT_ANALYTICS_OWNER_EXCLUSION_V2
-
 
 type EventType =
   | "HOME_VIEW"
@@ -21,40 +19,42 @@ export default function PublicAnalyticsTracker({
   const { lang } = usePublicLanguage();
 
   useEffect(() => {
-    const key = `wat-analytics:${eventType}:${stockNo ?? ""}:${lang}`;
-
-    // Reduce duplicate events during navigation and development.
-    // This is not a unique-visitor identifier.
-    try {
-      const previous = Number(
-        sessionStorage.getItem(key) ?? "0"
-      );
-
-      if (
-        Number.isFinite(previous) &&
-        Date.now() - previous < 60000
-      ) {
-        return;
-      }
-
-      sessionStorage.setItem(key, String(Date.now()));
-    } catch {
-      // Tracking remains optional.
-    }
+    let cancelled = false;
 
     const controller = new AbortController();
 
-    async function recordPublicVisit() {
-      // Include the authenticated session when available.
-      // The server independently checks whether it belongs to an owner.
+    async function record() {
       const { data } = await supabase.auth.getSession();
+
+      if (cancelled) return;
+
       const token = data.session?.access_token;
 
-      await fetch("/api/public-analytics", {
+      const key =
+        `wat-analytics:${eventType}:${stockNo ?? ""}:${lang}`;
+
+      try {
+        const previous = Number(
+          sessionStorage.getItem(key) ?? "0"
+        );
+
+        if (
+          Number.isFinite(previous) &&
+          Date.now() - previous < 60000
+        ) {
+          return;
+        }
+      } catch {
+        // Continue without session deduplication.
+      }
+
+      const response = await fetch("/api/public-analytics", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
+          ...(token
+            ? { Authorization: `Bearer ${token}` }
+            : {})
         },
         body: JSON.stringify({
           event_type: eventType,
@@ -64,31 +64,24 @@ export default function PublicAnalyticsTracker({
         signal: controller.signal,
         cache: "no-store"
       });
+
+      if (response.ok && !cancelled) {
+        try {
+          sessionStorage.setItem(key, String(Date.now()));
+        } catch {
+          // Storage is optional.
+        }
+      }
     }
 
-    void recordPublicVisit().catch(() => {
-      // Analytics must not interrupt public browsing.
+    void record().catch(() => {
+      // Analytics must never interrupt public browsing.
     });
 
-    /*
-    void fetch("/api/public-analytics", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        event_type: eventType,
-        stock_no: stockNo ?? "",
-        language: lang
-      }),
-      signal: controller.signal,
-      cache: "no-store"
-    }).catch(() => {
-      // Analytics must never interrupt the customer journey.
-    });
-
-    */
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [eventType, stockNo, lang]);
 
   return null;
