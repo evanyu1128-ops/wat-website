@@ -126,6 +126,14 @@ export default function AnalyticsSchedulerHealthPage() {
           {loading ? "Checking..." : "Check Scheduler Health"}
         </button>
 
+
+        <Link
+          href="/admin/analytics-alerts"
+          className="rounded bg-red-800 px-6 py-3"
+        >
+          Scheduler Alerts
+        </Link>
+
         <Link
           href="/admin/analytics-rotation"
           className="rounded bg-zinc-700 px-6 py-3"

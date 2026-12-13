@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
 
@@ -36,9 +36,15 @@ export default function AnalyticsAlertsPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  async function load() {
-    if (loading) return;
+  // WAT_ALERT_AUTO_REFRESH_V1
+  const requestInProgress = useRef(false);
+  const mounted = useRef(false);
 
+
+  async function load() {
+    if (requestInProgress.current) return;
+
+    requestInProgress.current = true;
     setLoading(true);
     setMessage("");
 
@@ -69,8 +75,10 @@ export default function AnalyticsAlertsPage() {
         );
       }
 
-      setResult(body);
-      setMessage("Scheduler alert status refreshed.");
+      if (mounted.current) {
+        setResult(body);
+        setMessage("Scheduler alert status refreshed.");
+      }
 
     } catch (error) {
       setMessage(
@@ -79,9 +87,31 @@ export default function AnalyticsAlertsPage() {
           : "Unable to load alerts."
       );
     } finally {
-      setLoading(false);
+      requestInProgress.current = false;
+
+      if (mounted.current) {
+        setLoading(false);
+      }
     }
   }
+
+
+  useEffect(() => {
+    mounted.current = true;
+
+    void load();
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void load();
+      }
+    }, 60000);
+
+    return () => {
+      mounted.current = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   function formatDate(value: string | null) {
     if (!value) return "Not recorded";
@@ -128,6 +158,21 @@ export default function AnalyticsAlertsPage() {
           className="rounded bg-zinc-700 px-6 py-3"
         >
           Scheduler Health
+        </Link>
+
+
+        <Link
+          href="/admin/analytics-reconciliation"
+          className="rounded bg-zinc-700 px-6 py-3"
+        >
+          Reconciliation
+        </Link>
+
+        <Link
+          href="/admin/analytics-tiers"
+          className="rounded bg-zinc-700 px-6 py-3"
+        >
+          Retention
         </Link>
 
         <Link
