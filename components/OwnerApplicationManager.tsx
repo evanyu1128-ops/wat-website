@@ -237,24 +237,56 @@ export default function OwnerApplicationManager({
       }
 
       const verifiedStatus = isLoan
-        ? verified.finance_: verified.status;
+        ? verified.finance_status
+        : verified.status;
 
       const verifiedAmount = isLoan
         ? verified.approved_amount
         : verified.offer_amount;
 
-      const verifiedNotes = verified.notes ?? null;
-      const expectedNotes = payload.notes;
+      const normalizedAmount = (
+        value: unknown
+      ): number | null => {
+        if (
+          value === null ||
+          value === undefined ||
+          value === ""
+        ) {
+          return null;
+        }
+
+        const number = Number(value);
+
+        return Number.isFinite(number)
+          ? number
+          : null;
+      };
+
+      const verifiedNotes =
+        String(verified.notes ?? "").trim();
+
+      const expectedNotes =
+        String(payload.notes ?? "").trim();
+
+      const verifiedReference =
+        String(
+          isLoan
+            ? verified.bank_reference_no ?? ""
+            : verified.follow_up_date ?? ""
+        ).trim();
+
+      const expectedReference =
+        String(
+          isLoan
+            ? row.bank_reference_no ?? ""
+            : row.follow_up_date ?? ""
+        ).trim();
 
       if (
         verifiedStatus !== status ||
-        (
-          amount === null
-            ? verifiedAmount !== null &&
-              verifiedAmount !== undefined
-            : Number(verifiedAmount) !== amount
-        ) ||
-        verifiedNotes !== expectedNotes
+        normalizedAmount(verifiedAmount) !== amount ||
+        verifiedNotes !== expectedNotes ||
+        verifiedReference !== expectedReference
       ) {
         throw new Error(
           "Saved values do not match the database. Please review."
