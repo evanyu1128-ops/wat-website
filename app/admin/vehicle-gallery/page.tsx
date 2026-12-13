@@ -238,6 +238,50 @@ export default function VehicleGalleryAdminPage() {
     }
   }
 
+
+  // WAT_GALLERY_PRIMARY_V2
+  async function setPrimary(image: GalleryImage) {
+    if (!image.is_visible) {
+      setMessage("Publish the correct image before selecting it as primary.");
+      return;
+    }
+
+    if (!window.confirm(
+      `Set this image as the primary photo for ${stockNo}?`
+    )) {
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await requireOwner();
+
+      const { error } = await supabase.rpc(
+        "wat_set_primary_gallery_image",
+        {
+          p_stock_no: stockNo,
+          p_image_id: image.id
+        }
+      );
+
+      if (error) throw error;
+
+      await loadImages();
+      setMessage("Primary image updated.");
+
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to set primary image."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function imageUrl(storagePath: string) {
     return supabase.storage
       .from(BUCKET)
@@ -357,6 +401,16 @@ export default function VehicleGalleryAdminPage() {
                 className="rounded bg-blue-600 px-3 py-2"
               >
                 Toggle Visibility
+              </button>
+
+
+              <button
+                type="button"
+                disabled={busy || !image.is_visible || image.is_primary}
+                onClick={() => setPrimary(image)}
+                className="rounded bg-amber-600 px-3 py-2 disabled:opacity-50"
+              >
+                Set Primary
               </button>
 
               <button

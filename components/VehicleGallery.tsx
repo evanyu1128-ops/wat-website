@@ -1,80 +1,122 @@
 "use client";
 
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
+
+type GalleryImage = {
+  id: string;
+  image_url: string;
+  image_type: string;
+  sort_order: number;
+  is_primary: boolean;
+};
 
 export default function VehicleGallery({
   stockNo,
   heroImage
-}:{
-  stockNo:string;
-  heroImage:string;
+}: {
+  stockNo: string;
+  heroImage: string;
 }) {
-
-  const [images,setImages] =
-    useState<any[]>([]);
-
-  const [selected,setSelected] =
-    useState(heroImage);
+  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [selected, setSelected] = useState(heroImage);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
 
     async function load() {
+      setLoading(true);
+      setImages([]);
+      setSelected(heroImage);
 
-      const r =
-        await fetch(
-          `/api/vehicle-images?stock_no=${stockNo}`
+      try {
+        const response = await fetch(
+          `/api/public-vehicle-gallery?stock_no=${encodeURIComponent(stockNo)}`,
+          { cache: "no-store" }
         );
 
-      const d =
-        await r.json();
+        if (!response.ok) {
+          return;
+        }
 
-      setImages(d || []);
+        const result = await response.json();
 
-      if (
-        d &&
-        d.length > 0
-      ) {
-        setSelected(
-          d[0].image_url
+        if (!result.success || !Array.isArray(result.images)) {
+          return;
+        }
+
+        const approved: GalleryImage[] = result.images.filter(
+          (item: GalleryImage) =>
+            typeof item.image_url === "string" &&
+            item.image_url.length > 0
         );
+
+        if (cancelled) return;
+
+        setImages(approved);
+
+        const primary = approved.find(
+          image => image.is_primary
+        );
+
+        if (primary) {
+          setSelected(primary.image_url);
+        } else if (approved.length > 0) {
+          setSelected(approved[0].image_url);
+        }
+
+      } catch {
+        // Preserve existing hero image when gallery is unavailable.
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
     }
 
-    load();
+    void load();
 
-  }, [stockNo,heroImage]);
+    return () => {
+      cancelled = true;
+    };
+  }, [stockNo, heroImage]);
 
   return (
-    <div>
-
+    <section className="mb-8">
       <img
         src={selected}
-        alt="Vehicle"
-        className="mb-4 w-full rounded-2xl"
+        alt={`Vehicle ${stockNo}`}
+        className="mb-4 aspect-video w-full rounded-2xl bg-zinc-900 object-cover"
       />
 
-      <div className="grid grid-cols-3 gap-3">
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 md:grid-cols-5">
+          {images.map(image => (
+            <button
+              key={image.id}
+              type="button"
+              onClick={() => setSelected(image.image_url)}
+              aria-label={`View ${image.image_type} image`}
+              className={
+                "overflow-hidden rounded-lg border-2 " +
+                (selected === image.image_url
+                  ? "border-blue-500"
+                  : "border-zinc-700")
+              }
+            >
+              <img
+                src={image.image_url}
+                alt={image.image_type}
+                className="aspect-video w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
 
-        {images.map((img:any) => (
-
-          <img
-            key={img.id}
-            src={img.image_url}
-            alt={img.image_type}
-            onClick={() =>
-              setSelected(
-                img.image_url
-              )
-            }
-            className="cursor-pointer rounded-lg border border-zinc-700"
-          />
-
-        ))}
-
-      </div>
-
-    </div>
+      {loading && (
+        <p className="sr-only" role="status">
+          Loading vehicle gallery
+        </p>
+      )}
+    </section>
   );
-
 }
