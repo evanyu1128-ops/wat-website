@@ -5,6 +5,12 @@ import {
   type TestDriveIdentityInput
 } from "../../../lib/malaysian-test-drive-validation";
 
+import {
+  checkTestDriveRateLimit
+} from "../../../lib/test-drive-rate-limit";
+
+// WAT_TEST_DRIVE_RATE_LIMIT_V1
+
 const MAX_BODY_BYTES = 8192;
 
 function fail(message: string, status: number) {
@@ -19,6 +25,36 @@ function fail(message: string, status: number) {
 
 export async function POST(request: Request) {
   try {
+
+    // Development-level per-process rate limiting.
+    // Do not store raw IP addresses or identity numbers.
+
+    const forwarded = request.headers.get("x-forwarded-for");
+    const realIp = request.headers.get("x-real-ip");
+
+    const clientIp =
+      realIp?.trim() ||
+      forwarded?.split(",")[0]?.trim() ||
+      "unknown";
+
+    const limit = checkTestDriveRateLimit(clientIp);
+
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many requests. Please try again later."
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(limit.retryAfter),
+            "Cache-Control": "no-store"
+          }
+        }
+      );
+    }
+
     const contentLength = Number(
       request.headers.get("content-length") ?? 0
     );
@@ -41,6 +77,15 @@ export async function POST(request: Request) {
       Array.isArray(body)
     ) {
       return fail("Invalid application.", 400);
+    }
+
+
+    // Automated submissions often populate hidden form fields.
+    if (
+      typeof body.website === "string" &&
+      body.website.trim().length > 0
+    ) {
+      return fail("Invalid application request.", 400);
     }
 
     const customerName =

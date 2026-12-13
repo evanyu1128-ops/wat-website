@@ -176,7 +176,12 @@ function TestDriveApplicationContent() {
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify(form)
+          body: JSON.stringify({
+            ...form,
+            website: (
+              document.getElementById("wat-website-field") as HTMLInputElement | null
+            )?.value ?? ""
+          })
         }
       );
 
@@ -220,6 +225,25 @@ function TestDriveApplicationContent() {
         </p>
 
         <form onSubmit={submit} className="space-y-5">
+
+          <div
+            aria-hidden="true"
+            className="absolute -left-[9999px]"
+          >
+            <label htmlFor="wat-website-field">
+              Website
+            </label>
+
+            <input
+              id="wat-website-field"
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </div>
+
+
           {([
             ["customerName", "Full Name", "text"],
             ["phone", "Phone Number", "tel"],
