@@ -342,6 +342,61 @@ export default function VehicleGalleryAdminPage() {
     }
   }
 
+
+  // WAT_GALLERY_RELOCATE_V4
+  async function relocateImage(image: GalleryImage) {
+    if (image.is_visible || image.is_primary) {
+      setMessage("Only hidden non-primary images can be relocated.");
+      return;
+    }
+
+    if (!window.confirm(
+      `Relocate this image into the ${stockNo} storage folder?`
+    )) return;
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await requireOwner();
+
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+
+      if (!token) throw new Error("Owner session missing.");
+
+      const response = await fetch("/api/gallery-relocate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ image_id: image.id })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Relocation failed.");
+      }
+
+      await loadImages();
+
+      setMessage(
+        "Image relocated and SHA-256 verified. Original retained."
+      );
+
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Relocation failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function imageUrl(storagePath: string) {
     return supabase.storage
       .from(BUCKET)
@@ -473,6 +528,21 @@ export default function VehicleGalleryAdminPage() {
               >
                 Reassign Vehicle
               </button>
+              <button
+                type="button"
+                disabled={
+                  busy ||
+                  image.is_visible ||
+                  image.is_primary ||
+                  image.storage_path.startsWith(`${stockNo}/`)
+                }
+                onClick={() => relocateImage(image)}
+                className="rounded bg-purple-600 px-3 py-2 disabled:opacity-50"
+              >
+                Relocate Storage
+              </button>
+
+
 
               <button
                 type="button"
