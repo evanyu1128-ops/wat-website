@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 type FormData = {
   customerName: string;
@@ -28,8 +29,22 @@ const INITIAL: FormData = {
   consent: false
 };
 
-export default function TestDriveApplicationPage() {
+function TestDriveApplicationContent() {
+  const searchParams = useSearchParams();
+
   const [form, setForm] = useState<FormData>(INITIAL);
+
+  useEffect(() => {
+    const selectedVehicle =
+      searchParams.get("vehicle")?.trim() ?? "";
+
+    if (selectedVehicle && selectedVehicle.length <= 150) {
+      setForm(current => ({
+        ...current,
+        vehicle: selectedVehicle
+      }));
+    }
+  }, [searchParams]);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -238,5 +253,18 @@ export default function TestDriveApplicationPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+
+export default function TestDriveApplicationPage() {
+  return (
+    <Suspense fallback={
+      <main className="min-h-screen bg-black p-10 text-white">
+        Loading test drive application...
+      </main>
+    }>
+      <TestDriveApplicationContent />
+    </Suspense>
   );
 }
