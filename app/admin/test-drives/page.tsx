@@ -73,6 +73,14 @@ export default function TestDrivesPage() {
         Test Drives
       </h1>
 
+<a
+  href="/admin/test-drive-applications"
+  className="mb-8 inline-block rounded bg-blue-600 px-6 py-3 font-bold text-white"
+>
+  Secure Malaysian Test Drive Applications
+</a>
+
+
       {rows.map((row)=>(
         <div
           key={row.test_drives}

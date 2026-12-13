@@ -88,6 +88,26 @@ export default function TestDriveApplicationsPage() {
     id: string,
     applicationStatus: string
   ) {
+    const application = rows.find(row => row.id === id);
+
+    if (!application) {
+      setMessage("Application not found.");
+      return;
+    }
+
+    if (application.application_status === applicationStatus) {
+      return;
+    }
+
+    if (
+      applicationStatus === "CANCELLED" &&
+      !window.confirm(
+        `Cancel the test-drive application for ${application.customer_name}?`
+      )
+    ) {
+      return;
+    }
+
     setSavingId(id);
     setMessage("");
 
@@ -123,7 +143,9 @@ export default function TestDriveApplicationsPage() {
 
       await load();
 
-      setMessage("Application status updated.");
+      setMessage(
+        `Application updated to ${applicationStatus}.`
+      );
 
     } catch (error) {
       setMessage(
