@@ -282,6 +282,66 @@ export default function VehicleGalleryAdminPage() {
     }
   }
 
+
+  // WAT_GALLERY_REASSIGN_V3
+  async function reassignImage(image: GalleryImage) {
+    if (image.is_visible || image.is_primary) {
+      setMessage("Only hidden non-primary images can be reassigned.");
+      return;
+    }
+
+    const target = window.prompt(
+      "Enter target stock number:",
+      ""
+    )?.trim().toUpperCase();
+
+    if (!target || target === stockNo) return;
+
+    if (!vehicles.some(vehicle => vehicle.stock_no === target)) {
+      setMessage("Target vehicle not found.");
+      return;
+    }
+
+    if (!window.confirm(
+      `Move image association from ${stockNo} to ${target}?`
+    )) {
+      return;
+    }
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await requireOwner();
+
+      const { error } = await supabase.rpc(
+        "wat_reassign_gallery_image",
+        {
+          p_image_id: image.id,
+          p_source_stock: stockNo,
+          p_target_stock: target
+        }
+      );
+
+      if (error) throw error;
+
+      await loadImages();
+
+      setMessage(
+        `Image reassigned to ${target} and remains hidden.`
+      );
+
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Reassignment failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function imageUrl(storagePath: string) {
     return supabase.storage
       .from(BUCKET)
@@ -403,6 +463,16 @@ export default function VehicleGalleryAdminPage() {
                 Toggle Visibility
               </button>
 
+
+
+              <button
+                type="button"
+                disabled={busy || image.is_visible || image.is_primary}
+                onClick={() => reassignImage(image)}
+                className="rounded bg-purple-600 px-3 py-2 disabled:opacity-50"
+              >
+                Reassign Vehicle
+              </button>
 
               <button
                 type="button"
