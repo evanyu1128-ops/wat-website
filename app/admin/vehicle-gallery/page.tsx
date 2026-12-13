@@ -1,0 +1,397 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "../../../lib/supabase";
+
+const BUCKET = "wat-vehicle-gallery";
+
+type Vehicle = {
+  stock_no: string;
+  make: string;
+  model: string;
+};
+
+type GalleryImage = {
+  id: string;
+  stock_no: string;
+  storage_path: string;
+  image_category: string;
+  sort_order: number;
+  is_primary: boolean;
+  is_visible: boolean;
+};
+
+export default function VehicleGalleryAdminPage() {
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [stockNo, setStockNo] = useState("");
+  const [images, setImages] = useState<GalleryImage[]>([]);
+  const [file, setFile] = useState<File | null>(null);
+  const [category, setCategory] = useState("EXTERIOR");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
+
+  async function requireOwner() {
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("Owner login required.");
+    }
+
+    const { data, error } = await supabase
+      .from("wat_admin_users")
+      .select("role,active")
+      .eq("user_id", userData.user.id)
+      .single();
+
+    if (
+      error ||
+      data?.role !== "OWNER" ||
+      data.active !== true
+    ) {
+      throw new Error("Owner authorization required.");
+    }
+  }
+
+  useEffect(() => {
+    async function initialize() {
+      try {
+        await requireOwner();
+
+        const { data, error } = await supabase
+          .from("vehicles_inventory")
+          .select("stock_no,make,model")
+          .order("stock_no");
+
+        if (error) throw error;
+
+        setVehicles(data ?? []);
+        setAuthorized(true);
+      } catch (error) {
+        setMessage(
+          error instanceof Error
+            ? error.message
+            : "Unable to initialize."
+        );
+      }
+    }
+
+    void initialize();
+  }, []);
+
+  async function loadImages() {
+    if (!stockNo) return;
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await requireOwner();
+
+      const { data, error } = await supabase
+        .from("wat_vehicle_gallery")
+        .select("*")
+        .eq("stock_no", stockNo)
+        .order("sort_order");
+
+      if (error) throw error;
+
+      setImages(data ?? []);
+      setMessage(`${data?.length ?? 0} images loaded.`);
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to load images."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upload() {
+    if (!stockNo || !file || busy) return;
+
+    setBusy(true);
+    setMessage("");
+
+    try {
+      await requireOwner();
+
+      const allowed: Record<string, string> = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      };
+
+      const extension = allowed[file.type];
+
+      if (
+        !extension ||
+        file.size <= 0 ||
+        file.size > 10 * 1024 * 1024
+      ) {
+        throw new Error(
+          "Only JPG, PNG and WebP files up to 10 MB are allowed."
+        );
+      }
+
+      const header = new Uint8Array(
+        await file.slice(0, 12).arrayBuffer()
+      );
+
+      const matches = (signature: number[]) =>
+        signature.every((value, index) =>
+          header[index] === value
+        );
+
+      const valid =
+        file.type === "image/jpeg"
+          ? matches([255, 216, 255])
+          : file.type === "image/png"
+          ? matches([137, 80, 78, 71, 13, 10, 26, 10])
+          : matches([82, 73, 70, 70]) &&
+            header[8] === 87 &&
+            header[9] === 69 &&
+            header[10] === 66 &&
+            header[11] === 80;
+
+      if (!valid) {
+        throw new Error("Invalid image signature.");
+      }
+
+      const path =
+        `${stockNo}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(BUCKET)
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await supabase
+        .from("wat_vehicle_gallery")
+        .insert({
+          stock_no: stockNo,
+          storage_path: path,
+          image_category: category,
+          image_type: category,
+          sort_order: images.length * 10 + 10,
+          is_primary: false,
+          is_visible: false
+        });
+
+      if (insertError) {
+        // Remove the newly uploaded object if metadata fails.
+        await supabase.storage.from(BUCKET).remove([path]);
+        throw insertError;
+      }
+
+      setFile(null);
+      await loadImages();
+
+      setMessage(
+        "Image uploaded as hidden. Publish only after review."
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Upload failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateImage(
+    image: GalleryImage,
+    changes: Record<string, unknown>
+  ) {
+    setBusy(true);
+
+    try {
+      await requireOwner();
+
+      const { error } = await supabase
+        .from("wat_vehicle_gallery")
+        .update(changes)
+        .eq("id", image.id)
+        .eq("stock_no", stockNo);
+
+      if (error) throw error;
+
+      await loadImages();
+      setMessage("Image updated.");
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Update failed."
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function imageUrl(storagePath: string) {
+    return supabase.storage
+      .from(BUCKET)
+      .getPublicUrl(storagePath)
+      .data.publicUrl;
+  }
+
+  return (
+    <main className="min-h-screen bg-black p-6 text-white md:p-10">
+      <h1 className="mb-5 text-4xl font-bold">
+        Vehicle Gallery Management
+      </h1>
+
+      <p className="mb-6 text-zinc-400">
+        Owner-only image management. Uploaded images start hidden.
+        Public storage URLs are accessible to anyone possessing them.
+      </p>
+
+      <select
+        aria-label="Select Vehicle"
+        value={stockNo}
+        disabled={!authorized}
+        onChange={e => {
+          setStockNo(e.target.value);
+          setImages([]);
+        }}
+        className="mb-5 w-full rounded bg-zinc-800 p-3"
+      >
+        <option value="">Select Vehicle</option>
+
+        {vehicles.map(vehicle => (
+          <option
+            key={vehicle.stock_no}
+            value={vehicle.stock_no}
+          >
+            {vehicle.stock_no} - {vehicle.make} {vehicle.model}
+          </option>
+        ))}
+      </select>
+
+      <button
+        type="button"
+        onClick={loadImages}
+        disabled={!stockNo || busy}
+        className="rounded bg-blue-600 px-5 py-3 disabled:opacity-50"
+      >
+        Load Gallery
+      </button>
+
+      <section className="mt-8 rounded-xl bg-zinc-900 p-6">
+        <h2 className="mb-4 text-2xl font-bold">
+          Upload Vehicle Image
+        </h2>
+
+        <input
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp"
+          onChange={e =>
+            setFile(e.target.files?.[0] ?? null)
+          }
+          className="mb-4 block"
+        />
+
+        <select
+          value={category}
+          onChange={e => setCategory(e.target.value)}
+          className="mb-4 block rounded bg-zinc-800 p-3"
+        >
+          {[
+            "EXTERIOR",
+            "INTERIOR",
+            "ENGINE",
+            "OTHER"
+          ].map(value => (
+            <option key={value} value={value}>
+              {value}
+            </option>
+          ))}
+        </select>
+
+        <button
+          type="button"
+          onClick={upload}
+          disabled={!authorized || !stockNo || !file || busy}
+          className="rounded bg-green-600 px-6 py-3 disabled:opacity-50"
+        >
+          Upload Image
+        </button>
+      </section>
+
+      <section className="mt-8 grid gap-5 md:grid-cols-2">
+        {images.map(image => (
+          <div
+            key={image.id}
+            className="rounded-xl bg-zinc-900 p-5"
+          >
+            <img
+              src={imageUrl(image.storage_path)}
+              alt={image.image_category}
+              className="mb-4 h-52 w-full rounded object-cover"
+            />
+
+            <p>Category: {image.image_category}</p>
+            <p>Primary: {image.is_primary ? "YES" : "NO"}</p>
+            <p>Visible: {image.is_visible ? "YES" : "NO"}</p>
+            <p>Order: {image.sort_order}</p>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  updateImage(image, {
+                    is_visible: !image.is_visible
+                  })
+                }
+                className="rounded bg-blue-600 px-3 py-2"
+              >
+                Toggle Visibility
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  updateImage(image, {
+                    sort_order: Math.max(0, image.sort_order - 10)
+                  })
+                }
+                className="rounded bg-zinc-700 px-3 py-2"
+              >
+                Move Earlier
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  updateImage(image, {
+                    sort_order: image.sort_order + 10
+                  })
+                }
+                className="rounded bg-zinc-700 px-3 py-2"
+              >
+                Move Later
+              </button>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <p role="status" className="mt-6 text-yellow-300">
+        {message}
+      </p>
+    </main>
+  );
+}
