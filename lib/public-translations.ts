@@ -1,81 +1,73 @@
-export const PUBLIC_TEXT = {
+export type PublicLanguage = "en" | "ms";
 
+export const PUBLIC_TRANSLATIONS = {
   en: {
-    home: "Home",
-    vehicles: "Vehicles",
-    about: "About",
-    contact: "Contact",
-
+    vehicleInventory: "Vehicle Inventory",
+    browseVehicles: "Browse our available vehicles.",
+    viewDetails: "View Details",
+    contactOffer: "Contact For Best Offer",
+    sold: "SOLD",
+    delivered: "DELIVERED",
+    reserved: "RESERVED",
+    available: "AVAILABLE",
+    year: "Year",
+    mileage: "Mileage",
+    hidden: "Hidden",
+    notAvailable: "N/A",
     featuredVehicles: "Featured Vehicles",
     browseInventory: "Browse Inventory",
     premiumVehicles: "Premium Pre-Owned Vehicles",
-
-    loan: "Loan",
-    insurance: "Insurance",
-    tradeIn: "Trade-In",
-    testDrive: "Test Drive",
-
-    vehicleInventory: "Vehicle Inventory",
-
-    enquireNow: "Enquire Now",
-    viewDetails: "View Details",
-
-    dealerInformation: "Dealer Information",
-
-    whyChooseUs:
-      "Why Choose Wangsa Auto Trading",
-
-    location: "Location",
-
-    businessHours:
-      "Business Hours",
-
-    contactUs:
-      "Contact Us"
+    loading: "Loading vehicles..."
   },
 
   ms: {
-    home: "Utama",
-    vehicles: "Kenderaan",
-    about: "Tentang Kami",
-    contact: "Hubungi",
-
-    featuredVehicles:
-      "Kenderaan Pilihan",
-
-    browseInventory:
-      "Lihat Inventori",
-
-    premiumVehicles:
-      "Kenderaan Terpakai Premium",
-
-    loan: "Pinjaman",
-    insurance: "Insurans",
-    tradeIn: "Tukar Beli",
-    testDrive: "Pandu Uji",
-
-    vehicleInventory:
-      "Inventori Kenderaan",
-
-    enquireNow:
-      "Pertanyaan",
-
-    viewDetails:
-      "Lihat Butiran",
-
-    dealerInformation:
-      "Maklumat Pengedar",
-
-    whyChooseUs:
-      "Mengapa Pilih Wangsa Auto Trading",
-
-    location:
-      "Lokasi",
-
-    businessHours:
-      "Waktu Operasi",
-
-    contactUs:
-      "Hubungi Kami"
+    vehicleInventory: "Inventori Kenderaan",
+    browseVehicles: "Lihat kenderaan yang tersedia.",
+    viewDetails: "Lihat Butiran",
+    contactOffer: "Hubungi Kami Untuk Tawaran Terbaik",
+    sold: "TERJUAL",
+    delivered: "TELAH DISERAHKAN",
+    reserved: "DITEMPAH",
+    available: "TERSEDIA",
+    year: "Tahun",
+    mileage: "Perbatuan",
+    hidden: "Disembunyikan",
+    notAvailable: "Tiada Maklumat",
+    featuredVehicles: "Kenderaan Pilihan",
+    browseInventory: "Lihat Inventori",
+    premiumVehicles: "Kenderaan Terpakai Premium",
+    loading: "Memuatkan kenderaan..."
   }
-};
+} as const;
+
+export function publicText(
+  language: string | null | undefined
+) {
+  return language === "ms"
+    ? PUBLIC_TRANSLATIONS.ms
+    : PUBLIC_TRANSLATIONS.en;
+}
+
+export function publicVehicleStatus(
+  status: string | null | undefined,
+  language: string | null | undefined
+) {
+  const text = publicText(language);
+
+  switch (status?.toUpperCase()) {
+    case "SOLD":
+      return text.sold;
+
+    case "DELIVERED":
+      return text.delivered;
+
+    case "RESERVED":
+      return text.reserved;
+
+    case "AVAILABLE":
+      return text.available;
+
+    default:
+      return status || "";
+  }
+}

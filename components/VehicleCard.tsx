@@ -1,8 +1,17 @@
 "use client";
+import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+
+
+import {
+  publicText,
+  publicVehicleStatus
+} from "../lib/public-translations";
+// WAT_PUBLIC_CARD_I18N_V1
+
 import PublicVehicleThumbnail from "./PublicVehicleThumbnail";
 import Link from "next/link";
 import Image from "next/image";
-import { usePublicLanguage } from "../app/components/PublicLanguageProvider";
+
 
 export default function VehicleCard({
   title,
@@ -21,8 +30,11 @@ export default function VehicleCard({
   slug: string;
   status: string;
 }) {
-
   const { lang } = usePublicLanguage();
+  const text = publicText(lang);
+
+
+
 
   const badgeColor =
     status === "Available"

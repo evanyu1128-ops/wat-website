@@ -4,8 +4,15 @@ import { useEffect,useState } from "react";
 
 import Navbar from "../../components/Navbar";
 import VehicleCard from "../../components/VehicleCard";
+import { usePublicLanguage } from "../components/PublicLanguageProvider";
+import { publicText } from "../../lib/public-translations";
+// WAT_PUBLIC_INVENTORY_I18N_V1
+
 
 export default function VehiclesPage() {
+ const { lang } = usePublicLanguage();
+ const text = publicText(lang);
+
 
   const [vehicles,setVehicles] =
     useState<any[]>([]);
@@ -47,11 +54,11 @@ export default function VehiclesPage() {
         </h1>
 
         <p className="mb-8 text-zinc-400">
-          Browse our available vehicles.
+          {text.browseVehicles}
         </p>
 
         {loading && (
-          <div>Loading...</div>
+          <div>{text.loading}</div>
         )}
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
