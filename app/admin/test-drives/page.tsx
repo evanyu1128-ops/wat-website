@@ -1,4 +1,5 @@
 "use client";
+import { ownerFetch } from "../../../lib/owner-fetch";
 
 import { useEffect,useState } from "react";
 import { supabase } from "../../../lib/supabase";
@@ -53,7 +54,7 @@ export default function TestDrivesPage() {
   }
 
   async function saveRow(row:any) {
-    await fetch(
+    await ownerFetch(
       "/api/test-drive-update",
       {
         method:"POST",

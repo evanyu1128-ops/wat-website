@@ -1,4 +1,5 @@
 "use client";
+import { ownerFetch } from "../../../lib/owner-fetch";
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase";
@@ -35,7 +36,7 @@ export default function LoanApplicationsPage() {
   }, []);
 
   async function saveRow(row:any) {
-    await fetch(
+    await ownerFetch(
       "/api/loan-update",
       {
         method:"POST",

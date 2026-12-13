@@ -1,4 +1,5 @@
 "use client";
+import { ownerFetch } from "../../../../lib/owner-fetch";
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../../../lib/supabase";
@@ -163,7 +164,7 @@ setVehicles(
   async function addNote() {
     if (!newNote.trim()) return;
 
-    await fetch(
+    await ownerFetch(
       "/api/customer-notes",
       {
         method:"POST",
@@ -184,7 +185,7 @@ setVehicles(
   async function addTask() {
     if (!newTask.trim()) return;
 
-    await fetch(
+    await ownerFetch(
       "/api/customer-tasks",
       {
         method:"POST",
